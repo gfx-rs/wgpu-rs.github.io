@@ -1914,102 +1914,106 @@
 <a href=#1914 id=1914 data-nosnippet>1914</a>
 <a href=#1915 id=1915 data-nosnippet>1915</a><span class="doccomment">/// Returns [`crate::DeviceError::Unexpected`] or panics if the `internal_error_panic`
 <a href=#1916 id=1916 data-nosnippet>1916</a>/// feature flag is enabled.
-<a href=#1917 id=1917 data-nosnippet>1917</a></span><span class="kw">fn </span>get_unexpected_err(_err: vk::Result) -&gt; <span class="kw">crate</span>::DeviceError {
+<a href=#1917 id=1917 data-nosnippet>1917</a></span><span class="kw">fn </span>get_unexpected_err(err: vk::Result) -&gt; <span class="kw">crate</span>::DeviceError {
 <a href=#1918 id=1918 data-nosnippet>1918</a>    <span class="attr">#[cfg(feature = <span class="string">"internal_error_panic"</span>)]
-<a href=#1919 id=1919 data-nosnippet>1919</a>    </span><span class="macro">panic!</span>(<span class="string">"Unexpected Vulkan error: {_err:?}"</span>);
+<a href=#1919 id=1919 data-nosnippet>1919</a>    </span><span class="macro">panic!</span>(<span class="string">"Unexpected Vulkan error: {err:?}"</span>);
 <a href=#1920 id=1920 data-nosnippet>1920</a>
-<a href=#1921 id=1921 data-nosnippet>1921</a>    <span class="attr">#[allow(unreachable_code)]
-<a href=#1922 id=1922 data-nosnippet>1922</a>    </span><span class="kw">crate</span>::DeviceError::Unexpected
-<a href=#1923 id=1923 data-nosnippet>1923</a>}
-<a href=#1924 id=1924 data-nosnippet>1924</a>
-<a href=#1925 id=1925 data-nosnippet>1925</a><span class="doccomment">/// Returns [`crate::DeviceError::OutOfMemory`].
-<a href=#1926 id=1926 data-nosnippet>1926</a></span><span class="kw">fn </span>get_oom_err(_err: vk::Result) -&gt; <span class="kw">crate</span>::DeviceError {
-<a href=#1927 id=1927 data-nosnippet>1927</a>    <span class="kw">crate</span>::DeviceError::OutOfMemory
-<a href=#1928 id=1928 data-nosnippet>1928</a>}
-<a href=#1929 id=1929 data-nosnippet>1929</a>
-<a href=#1930 id=1930 data-nosnippet>1930</a><span class="doccomment">/// Returns [`crate::DeviceError::Lost`] or panics if the `device_lost_panic`
-<a href=#1931 id=1931 data-nosnippet>1931</a>/// feature flag is enabled.
-<a href=#1932 id=1932 data-nosnippet>1932</a></span><span class="kw">fn </span>get_lost_err() -&gt; <span class="kw">crate</span>::DeviceError {
-<a href=#1933 id=1933 data-nosnippet>1933</a>    <span class="attr">#[cfg(feature = <span class="string">"device_lost_panic"</span>)]
-<a href=#1934 id=1934 data-nosnippet>1934</a>    </span><span class="macro">panic!</span>(<span class="string">"Device lost"</span>);
-<a href=#1935 id=1935 data-nosnippet>1935</a>
-<a href=#1936 id=1936 data-nosnippet>1936</a>    <span class="attr">#[allow(unreachable_code)]
-<a href=#1937 id=1937 data-nosnippet>1937</a>    </span><span class="kw">crate</span>::DeviceError::Lost
-<a href=#1938 id=1938 data-nosnippet>1938</a>}
+<a href=#1921 id=1921 data-nosnippet>1921</a>    <span class="comment">// `DeviceError::Unexpected` cannot carry the result, so log it here.
+<a href=#1922 id=1922 data-nosnippet>1922</a>    </span><span class="attr">#[allow(unreachable_code)]
+<a href=#1923 id=1923 data-nosnippet>1923</a>    </span>{
+<a href=#1924 id=1924 data-nosnippet>1924</a>        <span class="macro">log::error!</span>(<span class="string">"Unexpected Vulkan error: {err:?}"</span>);
+<a href=#1925 id=1925 data-nosnippet>1925</a>        <span class="kw">crate</span>::DeviceError::Unexpected
+<a href=#1926 id=1926 data-nosnippet>1926</a>    }
+<a href=#1927 id=1927 data-nosnippet>1927</a>}
+<a href=#1928 id=1928 data-nosnippet>1928</a>
+<a href=#1929 id=1929 data-nosnippet>1929</a><span class="doccomment">/// Returns [`crate::DeviceError::OutOfMemory`].
+<a href=#1930 id=1930 data-nosnippet>1930</a></span><span class="kw">fn </span>get_oom_err(_err: vk::Result) -&gt; <span class="kw">crate</span>::DeviceError {
+<a href=#1931 id=1931 data-nosnippet>1931</a>    <span class="kw">crate</span>::DeviceError::OutOfMemory
+<a href=#1932 id=1932 data-nosnippet>1932</a>}
+<a href=#1933 id=1933 data-nosnippet>1933</a>
+<a href=#1934 id=1934 data-nosnippet>1934</a><span class="doccomment">/// Returns [`crate::DeviceError::Lost`] or panics if the `device_lost_panic`
+<a href=#1935 id=1935 data-nosnippet>1935</a>/// feature flag is enabled.
+<a href=#1936 id=1936 data-nosnippet>1936</a></span><span class="kw">fn </span>get_lost_err() -&gt; <span class="kw">crate</span>::DeviceError {
+<a href=#1937 id=1937 data-nosnippet>1937</a>    <span class="attr">#[cfg(feature = <span class="string">"device_lost_panic"</span>)]
+<a href=#1938 id=1938 data-nosnippet>1938</a>    </span><span class="macro">panic!</span>(<span class="string">"Device lost"</span>);
 <a href=#1939 id=1939 data-nosnippet>1939</a>
-<a href=#1940 id=1940 data-nosnippet>1940</a><span class="attr">#[derive(Clone, Copy, Pod, Zeroable)]
-<a href=#1941 id=1941 data-nosnippet>1941</a>#[repr(C)]
-<a href=#1942 id=1942 data-nosnippet>1942</a></span><span class="kw">struct </span>RawTlasInstance {
-<a href=#1943 id=1943 data-nosnippet>1943</a>    transform: [f32; <span class="number">12</span>],
-<a href=#1944 id=1944 data-nosnippet>1944</a>    custom_data_and_mask: u32,
-<a href=#1945 id=1945 data-nosnippet>1945</a>    shader_binding_table_record_offset_and_flags: u32,
-<a href=#1946 id=1946 data-nosnippet>1946</a>    acceleration_structure_reference: u64,
-<a href=#1947 id=1947 data-nosnippet>1947</a>}
-<a href=#1948 id=1948 data-nosnippet>1948</a>
-<a href=#1949 id=1949 data-nosnippet>1949</a><span class="doccomment">/// Arguments to the [`CreateDeviceCallback`].
-<a href=#1950 id=1950 data-nosnippet>1950</a></span><span class="attr">#[derive(Debug)]
-<a href=#1951 id=1951 data-nosnippet>1951</a></span><span class="kw">pub struct </span>CreateDeviceCallbackArgs&lt;<span class="lifetime">'arg</span>, <span class="lifetime">'pnext</span>, <span class="lifetime">'this</span>&gt;
-<a href=#1952 id=1952 data-nosnippet>1952</a><span class="kw">where
-<a href=#1953 id=1953 data-nosnippet>1953</a>    </span><span class="lifetime">'this</span>: <span class="lifetime">'pnext</span>,
-<a href=#1954 id=1954 data-nosnippet>1954</a>{
-<a href=#1955 id=1955 data-nosnippet>1955</a>    <span class="doccomment">/// The extensions to enable for the device. You must not remove anything from this list,
-<a href=#1956 id=1956 data-nosnippet>1956</a>    /// but you may add to it.
-<a href=#1957 id=1957 data-nosnippet>1957</a>    </span><span class="kw">pub </span>extensions: <span class="kw-2">&amp;</span><span class="lifetime">'arg </span><span class="kw-2">mut </span>Vec&lt;<span class="kw-2">&amp;</span><span class="lifetime">'static </span>CStr&gt;,
-<a href=#1958 id=1958 data-nosnippet>1958</a>    <span class="doccomment">/// The physical device features to enable. You may enable features, but must not disable any.
-<a href=#1959 id=1959 data-nosnippet>1959</a>    </span><span class="kw">pub </span>device_features: <span class="kw-2">&amp;</span><span class="lifetime">'arg </span><span class="kw-2">mut </span>PhysicalDeviceFeatures,
-<a href=#1960 id=1960 data-nosnippet>1960</a>    <span class="doccomment">/// The queue create infos for the device. You may substitute a different queue, but:
-<a href=#1961 id=1961 data-nosnippet>1961</a>    /// 1. Any queue you provide must be compatible with `wgpu`'s usage,
-<a href=#1962 id=1962 data-nosnippet>1962</a>    /// 2. You must not leave the vector empty,
-<a href=#1963 id=1963 data-nosnippet>1963</a>    /// 3. `wgpu` currently only uses the first entry.
-<a href=#1964 id=1964 data-nosnippet>1964</a>    </span><span class="kw">pub </span>queue_create_infos: <span class="kw-2">&amp;</span><span class="lifetime">'arg </span><span class="kw-2">mut </span>Vec&lt;vk::DeviceQueueCreateInfo&lt;<span class="lifetime">'pnext</span>&gt;&gt;,
-<a href=#1965 id=1965 data-nosnippet>1965</a>    <span class="doccomment">/// The create info for the device. You may add or modify things in the pnext chain, but
-<a href=#1966 id=1966 data-nosnippet>1966</a>    /// do not turn features off. Additionally, do not add things to the list of extensions,
-<a href=#1967 id=1967 data-nosnippet>1967</a>    /// or to the feature set, as all changes to that member will be overwritten.
-<a href=#1968 id=1968 data-nosnippet>1968</a>    </span><span class="kw">pub </span>create_info: <span class="kw-2">&amp;</span><span class="lifetime">'arg </span><span class="kw-2">mut </span>vk::DeviceCreateInfo&lt;<span class="lifetime">'pnext</span>&gt;,
-<a href=#1969 id=1969 data-nosnippet>1969</a>    <span class="doccomment">/// We need to have `'this` in the struct, so we can declare that all lifetimes coming from
-<a href=#1970 id=1970 data-nosnippet>1970</a>    /// captures in the closure will live longer (and hence satisfy) `'pnext`. However, we
-<a href=#1971 id=1971 data-nosnippet>1971</a>    /// don't actually directly use `'this`
-<a href=#1972 id=1972 data-nosnippet>1972</a>    </span>_phantom: PhantomData&lt;<span class="kw-2">&amp;</span><span class="lifetime">'this </span>()&gt;,
-<a href=#1973 id=1973 data-nosnippet>1973</a>}
-<a href=#1974 id=1974 data-nosnippet>1974</a>
-<a href=#1975 id=1975 data-nosnippet>1975</a><span class="doccomment">/// Callback to allow changing the vulkan device creation parameters.
-<a href=#1976 id=1976 data-nosnippet>1976</a>///
-<a href=#1977 id=1977 data-nosnippet>1977</a>/// # Safety:
-<a href=#1978 id=1978 data-nosnippet>1978</a>/// - If you want to add extensions, add the to the `Vec&lt;'static CStr&gt;` not the create info,
-<a href=#1979 id=1979 data-nosnippet>1979</a>///   as the create info value will be overwritten.
-<a href=#1980 id=1980 data-nosnippet>1980</a>/// - Callback must not remove features.
-<a href=#1981 id=1981 data-nosnippet>1981</a>/// - Callback must not change anything to what the instance does not support.
-<a href=#1982 id=1982 data-nosnippet>1982</a></span><span class="kw">pub type </span>CreateDeviceCallback&lt;<span class="lifetime">'this</span>&gt; =
-<a href=#1983 id=1983 data-nosnippet>1983</a>    <span class="kw">dyn for</span>&lt;<span class="lifetime">'arg</span>, <span class="lifetime">'pnext</span>&gt; FnOnce(CreateDeviceCallbackArgs&lt;<span class="lifetime">'arg</span>, <span class="lifetime">'pnext</span>, <span class="lifetime">'this</span>&gt;) + <span class="lifetime">'this</span>;
-<a href=#1984 id=1984 data-nosnippet>1984</a>
-<a href=#1985 id=1985 data-nosnippet>1985</a><span class="doccomment">/// Arguments to the [`CreateInstanceCallback`].
-<a href=#1986 id=1986 data-nosnippet>1986</a></span><span class="attr">#[expect(missing_debug_implementations, reason = <span class="string">"TODO?"</span>)]
-<a href=#1987 id=1987 data-nosnippet>1987</a></span><span class="kw">pub struct </span>CreateInstanceCallbackArgs&lt;<span class="lifetime">'arg</span>, <span class="lifetime">'pnext</span>, <span class="lifetime">'this</span>&gt;
-<a href=#1988 id=1988 data-nosnippet>1988</a><span class="kw">where
-<a href=#1989 id=1989 data-nosnippet>1989</a>    </span><span class="lifetime">'this</span>: <span class="lifetime">'pnext</span>,
-<a href=#1990 id=1990 data-nosnippet>1990</a>{
-<a href=#1991 id=1991 data-nosnippet>1991</a>    <span class="doccomment">/// The extensions to enable for the instance. You must not remove anything from this list,
-<a href=#1992 id=1992 data-nosnippet>1992</a>    /// but you may add to it.
-<a href=#1993 id=1993 data-nosnippet>1993</a>    </span><span class="kw">pub </span>extensions: <span class="kw-2">&amp;</span><span class="lifetime">'arg </span><span class="kw-2">mut </span>Vec&lt;<span class="kw-2">&amp;</span><span class="lifetime">'static </span>CStr&gt;,
-<a href=#1994 id=1994 data-nosnippet>1994</a>    <span class="doccomment">/// The create info for the instance. You may add or modify things in the pnext chain, but
-<a href=#1995 id=1995 data-nosnippet>1995</a>    /// do not turn features off. Additionally, do not add things to the list of extensions,
-<a href=#1996 id=1996 data-nosnippet>1996</a>    /// all changes to that member will be overwritten.
-<a href=#1997 id=1997 data-nosnippet>1997</a>    </span><span class="kw">pub </span>create_info: <span class="kw-2">&amp;</span><span class="lifetime">'arg </span><span class="kw-2">mut </span>vk::InstanceCreateInfo&lt;<span class="lifetime">'pnext</span>&gt;,
-<a href=#1998 id=1998 data-nosnippet>1998</a>    <span class="doccomment">/// Vulkan entry point.
-<a href=#1999 id=1999 data-nosnippet>1999</a>    </span><span class="kw">pub </span>entry: <span class="kw-2">&amp;</span><span class="lifetime">'arg </span>ash::Entry,
-<a href=#2000 id=2000 data-nosnippet>2000</a>    <span class="doccomment">/// We need to have `'this` in the struct, so we can declare that all lifetimes coming from
-<a href=#2001 id=2001 data-nosnippet>2001</a>    /// captures in the closure will live longer (and hence satisfy) `'pnext`. However, we
-<a href=#2002 id=2002 data-nosnippet>2002</a>    /// don't actually directly use `'this`
-<a href=#2003 id=2003 data-nosnippet>2003</a>    </span>_phantom: PhantomData&lt;<span class="kw-2">&amp;</span><span class="lifetime">'this </span>()&gt;,
-<a href=#2004 id=2004 data-nosnippet>2004</a>}
-<a href=#2005 id=2005 data-nosnippet>2005</a>
-<a href=#2006 id=2006 data-nosnippet>2006</a><span class="doccomment">/// Callback to allow changing the vulkan instance creation parameters.
-<a href=#2007 id=2007 data-nosnippet>2007</a>///
-<a href=#2008 id=2008 data-nosnippet>2008</a>/// # Safety:
-<a href=#2009 id=2009 data-nosnippet>2009</a>/// - If you want to add extensions, add the to the `Vec&lt;'static CStr&gt;` not the create info,
-<a href=#2010 id=2010 data-nosnippet>2010</a>///   as the create info value will be overwritten.
-<a href=#2011 id=2011 data-nosnippet>2011</a>/// - Callback must not remove features.
-<a href=#2012 id=2012 data-nosnippet>2012</a>/// - Callback must not change anything to what the instance does not support.
-<a href=#2013 id=2013 data-nosnippet>2013</a></span><span class="kw">pub type </span>CreateInstanceCallback&lt;<span class="lifetime">'this</span>&gt; =
-<a href=#2014 id=2014 data-nosnippet>2014</a>    <span class="kw">dyn for</span>&lt;<span class="lifetime">'arg</span>, <span class="lifetime">'pnext</span>&gt; FnOnce(CreateInstanceCallbackArgs&lt;<span class="lifetime">'arg</span>, <span class="lifetime">'pnext</span>, <span class="lifetime">'this</span>&gt;) + <span class="lifetime">'this</span>;
+<a href=#1940 id=1940 data-nosnippet>1940</a>    <span class="attr">#[allow(unreachable_code)]
+<a href=#1941 id=1941 data-nosnippet>1941</a>    </span><span class="kw">crate</span>::DeviceError::Lost
+<a href=#1942 id=1942 data-nosnippet>1942</a>}
+<a href=#1943 id=1943 data-nosnippet>1943</a>
+<a href=#1944 id=1944 data-nosnippet>1944</a><span class="attr">#[derive(Clone, Copy, Pod, Zeroable)]
+<a href=#1945 id=1945 data-nosnippet>1945</a>#[repr(C)]
+<a href=#1946 id=1946 data-nosnippet>1946</a></span><span class="kw">struct </span>RawTlasInstance {
+<a href=#1947 id=1947 data-nosnippet>1947</a>    transform: [f32; <span class="number">12</span>],
+<a href=#1948 id=1948 data-nosnippet>1948</a>    custom_data_and_mask: u32,
+<a href=#1949 id=1949 data-nosnippet>1949</a>    shader_binding_table_record_offset_and_flags: u32,
+<a href=#1950 id=1950 data-nosnippet>1950</a>    acceleration_structure_reference: u64,
+<a href=#1951 id=1951 data-nosnippet>1951</a>}
+<a href=#1952 id=1952 data-nosnippet>1952</a>
+<a href=#1953 id=1953 data-nosnippet>1953</a><span class="doccomment">/// Arguments to the [`CreateDeviceCallback`].
+<a href=#1954 id=1954 data-nosnippet>1954</a></span><span class="attr">#[derive(Debug)]
+<a href=#1955 id=1955 data-nosnippet>1955</a></span><span class="kw">pub struct </span>CreateDeviceCallbackArgs&lt;<span class="lifetime">'arg</span>, <span class="lifetime">'pnext</span>, <span class="lifetime">'this</span>&gt;
+<a href=#1956 id=1956 data-nosnippet>1956</a><span class="kw">where
+<a href=#1957 id=1957 data-nosnippet>1957</a>    </span><span class="lifetime">'this</span>: <span class="lifetime">'pnext</span>,
+<a href=#1958 id=1958 data-nosnippet>1958</a>{
+<a href=#1959 id=1959 data-nosnippet>1959</a>    <span class="doccomment">/// The extensions to enable for the device. You must not remove anything from this list,
+<a href=#1960 id=1960 data-nosnippet>1960</a>    /// but you may add to it.
+<a href=#1961 id=1961 data-nosnippet>1961</a>    </span><span class="kw">pub </span>extensions: <span class="kw-2">&amp;</span><span class="lifetime">'arg </span><span class="kw-2">mut </span>Vec&lt;<span class="kw-2">&amp;</span><span class="lifetime">'static </span>CStr&gt;,
+<a href=#1962 id=1962 data-nosnippet>1962</a>    <span class="doccomment">/// The physical device features to enable. You may enable features, but must not disable any.
+<a href=#1963 id=1963 data-nosnippet>1963</a>    </span><span class="kw">pub </span>device_features: <span class="kw-2">&amp;</span><span class="lifetime">'arg </span><span class="kw-2">mut </span>PhysicalDeviceFeatures,
+<a href=#1964 id=1964 data-nosnippet>1964</a>    <span class="doccomment">/// The queue create infos for the device. You may substitute a different queue, but:
+<a href=#1965 id=1965 data-nosnippet>1965</a>    /// 1. Any queue you provide must be compatible with `wgpu`'s usage,
+<a href=#1966 id=1966 data-nosnippet>1966</a>    /// 2. You must not leave the vector empty,
+<a href=#1967 id=1967 data-nosnippet>1967</a>    /// 3. `wgpu` currently only uses the first entry.
+<a href=#1968 id=1968 data-nosnippet>1968</a>    </span><span class="kw">pub </span>queue_create_infos: <span class="kw-2">&amp;</span><span class="lifetime">'arg </span><span class="kw-2">mut </span>Vec&lt;vk::DeviceQueueCreateInfo&lt;<span class="lifetime">'pnext</span>&gt;&gt;,
+<a href=#1969 id=1969 data-nosnippet>1969</a>    <span class="doccomment">/// The create info for the device. You may add or modify things in the pnext chain, but
+<a href=#1970 id=1970 data-nosnippet>1970</a>    /// do not turn features off. Additionally, do not add things to the list of extensions,
+<a href=#1971 id=1971 data-nosnippet>1971</a>    /// or to the feature set, as all changes to that member will be overwritten.
+<a href=#1972 id=1972 data-nosnippet>1972</a>    </span><span class="kw">pub </span>create_info: <span class="kw-2">&amp;</span><span class="lifetime">'arg </span><span class="kw-2">mut </span>vk::DeviceCreateInfo&lt;<span class="lifetime">'pnext</span>&gt;,
+<a href=#1973 id=1973 data-nosnippet>1973</a>    <span class="doccomment">/// We need to have `'this` in the struct, so we can declare that all lifetimes coming from
+<a href=#1974 id=1974 data-nosnippet>1974</a>    /// captures in the closure will live longer (and hence satisfy) `'pnext`. However, we
+<a href=#1975 id=1975 data-nosnippet>1975</a>    /// don't actually directly use `'this`
+<a href=#1976 id=1976 data-nosnippet>1976</a>    </span>_phantom: PhantomData&lt;<span class="kw-2">&amp;</span><span class="lifetime">'this </span>()&gt;,
+<a href=#1977 id=1977 data-nosnippet>1977</a>}
+<a href=#1978 id=1978 data-nosnippet>1978</a>
+<a href=#1979 id=1979 data-nosnippet>1979</a><span class="doccomment">/// Callback to allow changing the vulkan device creation parameters.
+<a href=#1980 id=1980 data-nosnippet>1980</a>///
+<a href=#1981 id=1981 data-nosnippet>1981</a>/// # Safety:
+<a href=#1982 id=1982 data-nosnippet>1982</a>/// - If you want to add extensions, add the to the `Vec&lt;'static CStr&gt;` not the create info,
+<a href=#1983 id=1983 data-nosnippet>1983</a>///   as the create info value will be overwritten.
+<a href=#1984 id=1984 data-nosnippet>1984</a>/// - Callback must not remove features.
+<a href=#1985 id=1985 data-nosnippet>1985</a>/// - Callback must not change anything to what the instance does not support.
+<a href=#1986 id=1986 data-nosnippet>1986</a></span><span class="kw">pub type </span>CreateDeviceCallback&lt;<span class="lifetime">'this</span>&gt; =
+<a href=#1987 id=1987 data-nosnippet>1987</a>    <span class="kw">dyn for</span>&lt;<span class="lifetime">'arg</span>, <span class="lifetime">'pnext</span>&gt; FnOnce(CreateDeviceCallbackArgs&lt;<span class="lifetime">'arg</span>, <span class="lifetime">'pnext</span>, <span class="lifetime">'this</span>&gt;) + <span class="lifetime">'this</span>;
+<a href=#1988 id=1988 data-nosnippet>1988</a>
+<a href=#1989 id=1989 data-nosnippet>1989</a><span class="doccomment">/// Arguments to the [`CreateInstanceCallback`].
+<a href=#1990 id=1990 data-nosnippet>1990</a></span><span class="attr">#[expect(missing_debug_implementations, reason = <span class="string">"TODO?"</span>)]
+<a href=#1991 id=1991 data-nosnippet>1991</a></span><span class="kw">pub struct </span>CreateInstanceCallbackArgs&lt;<span class="lifetime">'arg</span>, <span class="lifetime">'pnext</span>, <span class="lifetime">'this</span>&gt;
+<a href=#1992 id=1992 data-nosnippet>1992</a><span class="kw">where
+<a href=#1993 id=1993 data-nosnippet>1993</a>    </span><span class="lifetime">'this</span>: <span class="lifetime">'pnext</span>,
+<a href=#1994 id=1994 data-nosnippet>1994</a>{
+<a href=#1995 id=1995 data-nosnippet>1995</a>    <span class="doccomment">/// The extensions to enable for the instance. You must not remove anything from this list,
+<a href=#1996 id=1996 data-nosnippet>1996</a>    /// but you may add to it.
+<a href=#1997 id=1997 data-nosnippet>1997</a>    </span><span class="kw">pub </span>extensions: <span class="kw-2">&amp;</span><span class="lifetime">'arg </span><span class="kw-2">mut </span>Vec&lt;<span class="kw-2">&amp;</span><span class="lifetime">'static </span>CStr&gt;,
+<a href=#1998 id=1998 data-nosnippet>1998</a>    <span class="doccomment">/// The create info for the instance. You may add or modify things in the pnext chain, but
+<a href=#1999 id=1999 data-nosnippet>1999</a>    /// do not turn features off. Additionally, do not add things to the list of extensions,
+<a href=#2000 id=2000 data-nosnippet>2000</a>    /// all changes to that member will be overwritten.
+<a href=#2001 id=2001 data-nosnippet>2001</a>    </span><span class="kw">pub </span>create_info: <span class="kw-2">&amp;</span><span class="lifetime">'arg </span><span class="kw-2">mut </span>vk::InstanceCreateInfo&lt;<span class="lifetime">'pnext</span>&gt;,
+<a href=#2002 id=2002 data-nosnippet>2002</a>    <span class="doccomment">/// Vulkan entry point.
+<a href=#2003 id=2003 data-nosnippet>2003</a>    </span><span class="kw">pub </span>entry: <span class="kw-2">&amp;</span><span class="lifetime">'arg </span>ash::Entry,
+<a href=#2004 id=2004 data-nosnippet>2004</a>    <span class="doccomment">/// We need to have `'this` in the struct, so we can declare that all lifetimes coming from
+<a href=#2005 id=2005 data-nosnippet>2005</a>    /// captures in the closure will live longer (and hence satisfy) `'pnext`. However, we
+<a href=#2006 id=2006 data-nosnippet>2006</a>    /// don't actually directly use `'this`
+<a href=#2007 id=2007 data-nosnippet>2007</a>    </span>_phantom: PhantomData&lt;<span class="kw-2">&amp;</span><span class="lifetime">'this </span>()&gt;,
+<a href=#2008 id=2008 data-nosnippet>2008</a>}
+<a href=#2009 id=2009 data-nosnippet>2009</a>
+<a href=#2010 id=2010 data-nosnippet>2010</a><span class="doccomment">/// Callback to allow changing the vulkan instance creation parameters.
+<a href=#2011 id=2011 data-nosnippet>2011</a>///
+<a href=#2012 id=2012 data-nosnippet>2012</a>/// # Safety:
+<a href=#2013 id=2013 data-nosnippet>2013</a>/// - If you want to add extensions, add the to the `Vec&lt;'static CStr&gt;` not the create info,
+<a href=#2014 id=2014 data-nosnippet>2014</a>///   as the create info value will be overwritten.
+<a href=#2015 id=2015 data-nosnippet>2015</a>/// - Callback must not remove features.
+<a href=#2016 id=2016 data-nosnippet>2016</a>/// - Callback must not change anything to what the instance does not support.
+<a href=#2017 id=2017 data-nosnippet>2017</a></span><span class="kw">pub type </span>CreateInstanceCallback&lt;<span class="lifetime">'this</span>&gt; =
+<a href=#2018 id=2018 data-nosnippet>2018</a>    <span class="kw">dyn for</span>&lt;<span class="lifetime">'arg</span>, <span class="lifetime">'pnext</span>&gt; FnOnce(CreateInstanceCallbackArgs&lt;<span class="lifetime">'arg</span>, <span class="lifetime">'pnext</span>, <span class="lifetime">'this</span>&gt;) + <span class="lifetime">'this</span>;
 </code></pre></div></section></main></body></html>
