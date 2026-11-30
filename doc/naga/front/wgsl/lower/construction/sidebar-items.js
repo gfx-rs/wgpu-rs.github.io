@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"enum":["Components","Constructor"]};
+window.SIDEBAR_ITEMS = {"constant":["MAX_ARRAY_CONSTRUCTOR_ELEMENTS"],"enum":["Components","Constructor"]};
