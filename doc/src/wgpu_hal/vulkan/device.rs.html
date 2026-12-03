@@ -3188,177 +3188,178 @@
 <a href=#3188 id=3188 data-nosnippet>3188</a>                | (u32::from(instance.mask) &lt;&lt; <span class="number">24</span>),
 <a href=#3189 id=3189 data-nosnippet>3189</a>            shader_binding_table_record_offset_and_flags: (instance
 <a href=#3190 id=3190 data-nosnippet>3190</a>                .pipeline_intersection_data_offset
-<a href=#3191 id=3191 data-nosnippet>3191</a>                &amp; MAX_U24),
-<a href=#3192 id=3192 data-nosnippet>3192</a>            acceleration_structure_reference: instance.blas_address,
-<a href=#3193 id=3193 data-nosnippet>3193</a>        };
-<a href=#3194 id=3194 data-nosnippet>3194</a>        to_extend.extend_from_slice(bytemuck::bytes_of(<span class="kw-2">&amp;</span>temp))
-<a href=#3195 id=3195 data-nosnippet>3195</a>    }
-<a href=#3196 id=3196 data-nosnippet>3196</a>
-<a href=#3197 id=3197 data-nosnippet>3197</a>    <span class="kw">fn </span>check_if_oom(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="prelude-ty">Result</span>&lt;(), <span class="kw">crate</span>::DeviceError&gt; {
-<a href=#3198 id=3198 data-nosnippet>3198</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(threshold) = <span class="self">self
-<a href=#3199 id=3199 data-nosnippet>3199</a>            </span>.shared
-<a href=#3200 id=3200 data-nosnippet>3200</a>            .instance
-<a href=#3201 id=3201 data-nosnippet>3201</a>            .memory_budget_thresholds
-<a href=#3202 id=3202 data-nosnippet>3202</a>            .for_device_loss
-<a href=#3203 id=3203 data-nosnippet>3203</a>        <span class="kw">else </span>{
-<a href=#3204 id=3204 data-nosnippet>3204</a>            <span class="kw">return </span><span class="prelude-val">Ok</span>(());
-<a href=#3205 id=3205 data-nosnippet>3205</a>        };
-<a href=#3206 id=3206 data-nosnippet>3206</a>
-<a href=#3207 id=3207 data-nosnippet>3207</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(memory_properties) = <span class="self">self</span>.get_memory_properties() <span class="kw">else </span>{
-<a href=#3208 id=3208 data-nosnippet>3208</a>            <span class="kw">return </span><span class="prelude-val">Ok</span>(());
-<a href=#3209 id=3209 data-nosnippet>3209</a>        };
-<a href=#3210 id=3210 data-nosnippet>3210</a>
-<a href=#3211 id=3211 data-nosnippet>3211</a>        <span class="kw">for </span>i <span class="kw">in </span><span class="number">0</span>..memory_properties.heaps().len() {
-<a href=#3212 id=3212 data-nosnippet>3212</a>            <span class="kw">let </span>heap_usage = memory_properties.heap_usage()[i];
-<a href=#3213 id=3213 data-nosnippet>3213</a>            <span class="kw">let </span>heap_budget = memory_properties.heap_budget()[i];
-<a href=#3214 id=3214 data-nosnippet>3214</a>
-<a href=#3215 id=3215 data-nosnippet>3215</a>            <span class="kw">if </span>heap_usage &gt;= heap_budget / <span class="number">100 </span>* threshold <span class="kw">as </span>u64 {
-<a href=#3216 id=3216 data-nosnippet>3216</a>                <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="kw">crate</span>::DeviceError::OutOfMemory);
-<a href=#3217 id=3217 data-nosnippet>3217</a>            }
-<a href=#3218 id=3218 data-nosnippet>3218</a>        }
-<a href=#3219 id=3219 data-nosnippet>3219</a>
-<a href=#3220 id=3220 data-nosnippet>3220</a>        <span class="prelude-val">Ok</span>(())
-<a href=#3221 id=3221 data-nosnippet>3221</a>    }
-<a href=#3222 id=3222 data-nosnippet>3222</a>}
-<a href=#3223 id=3223 data-nosnippet>3223</a>
-<a href=#3224 id=3224 data-nosnippet>3224</a><span class="kw">impl </span><span class="kw">super</span>::DeviceShared {
-<a href=#3225 id=3225 data-nosnippet>3225</a>    <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>new_binary_semaphore(
-<a href=#3226 id=3226 data-nosnippet>3226</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
-<a href=#3227 id=3227 data-nosnippet>3227</a>        name: <span class="kw-2">&amp;</span>str,
-<a href=#3228 id=3228 data-nosnippet>3228</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;vk::Semaphore, <span class="kw">crate</span>::DeviceError&gt; {
-<a href=#3229 id=3229 data-nosnippet>3229</a>        <span class="kw">unsafe </span>{
-<a href=#3230 id=3230 data-nosnippet>3230</a>            <span class="kw">let </span>semaphore = <span class="self">self
-<a href=#3231 id=3231 data-nosnippet>3231</a>                </span>.raw
-<a href=#3232 id=3232 data-nosnippet>3232</a>                .create_semaphore(<span class="kw-2">&amp;</span>vk::SemaphoreCreateInfo::default(), <span class="prelude-val">None</span>)
-<a href=#3233 id=3233 data-nosnippet>3233</a>                .map_err(<span class="kw">super</span>::map_host_device_oom_err)<span class="question-mark">?</span>;
-<a href=#3234 id=3234 data-nosnippet>3234</a>
-<a href=#3235 id=3235 data-nosnippet>3235</a>            <span class="kw">if </span>!<span class="self">self
-<a href=#3236 id=3236 data-nosnippet>3236</a>                </span>.instance
-<a href=#3237 id=3237 data-nosnippet>3237</a>                .flags
-<a href=#3238 id=3238 data-nosnippet>3238</a>                .contains(wgt::InstanceFlags::DISCARD_HAL_LABELS)
-<a href=#3239 id=3239 data-nosnippet>3239</a>            {
-<a href=#3240 id=3240 data-nosnippet>3240</a>                <span class="self">self</span>.set_object_name(semaphore, name);
-<a href=#3241 id=3241 data-nosnippet>3241</a>            }
-<a href=#3242 id=3242 data-nosnippet>3242</a>
-<a href=#3243 id=3243 data-nosnippet>3243</a>            <span class="prelude-val">Ok</span>(semaphore)
-<a href=#3244 id=3244 data-nosnippet>3244</a>        }
-<a href=#3245 id=3245 data-nosnippet>3245</a>    }
-<a href=#3246 id=3246 data-nosnippet>3246</a>
-<a href=#3247 id=3247 data-nosnippet>3247</a>    <span class="doccomment">/// Creates a timeline semaphore with an initial value of 0.
-<a href=#3248 id=3248 data-nosnippet>3248</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>new_timeline_semaphore(
-<a href=#3249 id=3249 data-nosnippet>3249</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
-<a href=#3250 id=3250 data-nosnippet>3250</a>        name: <span class="kw-2">&amp;</span>str,
-<a href=#3251 id=3251 data-nosnippet>3251</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;vk::Semaphore, <span class="kw">crate</span>::DeviceError&gt; {
-<a href=#3252 id=3252 data-nosnippet>3252</a>        <span class="kw">let </span><span class="kw-2">mut </span>type_info =
-<a href=#3253 id=3253 data-nosnippet>3253</a>            vk::SemaphoreTypeCreateInfo::default().semaphore_type(vk::SemaphoreType::TIMELINE);
-<a href=#3254 id=3254 data-nosnippet>3254</a>        <span class="kw">let </span>info = vk::SemaphoreCreateInfo::default().push_next(<span class="kw-2">&amp;mut </span>type_info);
-<a href=#3255 id=3255 data-nosnippet>3255</a>        <span class="kw">let </span>semaphore = <span class="kw">unsafe </span>{ <span class="self">self</span>.raw.create_semaphore(<span class="kw-2">&amp;</span>info, <span class="prelude-val">None</span>) }
-<a href=#3256 id=3256 data-nosnippet>3256</a>            .map_err(<span class="kw">super</span>::map_host_device_oom_err)<span class="question-mark">?</span>;
-<a href=#3257 id=3257 data-nosnippet>3257</a>        <span class="kw">unsafe </span>{ <span class="self">self</span>.set_object_name(semaphore, name) };
-<a href=#3258 id=3258 data-nosnippet>3258</a>        <span class="prelude-val">Ok</span>(semaphore)
-<a href=#3259 id=3259 data-nosnippet>3259</a>    }
-<a href=#3260 id=3260 data-nosnippet>3260</a>
-<a href=#3261 id=3261 data-nosnippet>3261</a>    <span class="doccomment">/// Imports a shared D3D11/D3D12 fence (an `ID3D11Fence`/`ID3D12Fence` NT handle) into an
-<a href=#3262 id=3262 data-nosnippet>3262</a>    /// existing timeline `semaphore`, so the same monotonic counter is visible to both APIs.
-<a href=#3263 id=3263 data-nosnippet>3263</a>    ///
-<a href=#3264 id=3264 data-nosnippet>3264</a>    /// # Safety
-<a href=#3265 id=3265 data-nosnippet>3265</a>    ///
-<a href=#3266 id=3266 data-nosnippet>3266</a>    /// - `handle` must be a valid shared NT handle to an `ID3D11Fence`/`ID3D12Fence`.
-<a href=#3267 id=3267 data-nosnippet>3267</a>    /// - `semaphore` must be a timeline semaphore with no pending operations.
-<a href=#3268 id=3268 data-nosnippet>3268</a>    </span><span class="attr">#[cfg(windows)]
-<a href=#3269 id=3269 data-nosnippet>3269</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">unsafe fn </span>import_timeline_semaphore_d3d12_fence(
-<a href=#3270 id=3270 data-nosnippet>3270</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
-<a href=#3271 id=3271 data-nosnippet>3271</a>        semaphore: vk::Semaphore,
-<a href=#3272 id=3272 data-nosnippet>3272</a>        handle: windows::Win32::Foundation::HANDLE,
-<a href=#3273 id=3273 data-nosnippet>3273</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;(), <span class="kw">crate</span>::DeviceError&gt; {
-<a href=#3274 id=3274 data-nosnippet>3274</a>        <span class="kw">let </span>ext = <span class="self">self
-<a href=#3275 id=3275 data-nosnippet>3275</a>            </span>.extension_fns
-<a href=#3276 id=3276 data-nosnippet>3276</a>            .external_semaphore_win32
-<a href=#3277 id=3277 data-nosnippet>3277</a>            .as_ref()
-<a href=#3278 id=3278 data-nosnippet>3278</a>            .ok_or_else(|| {
-<a href=#3279 id=3279 data-nosnippet>3279</a>                <span class="macro">log::error!</span>(<span class="string">"Vulkan driver does not support VK_KHR_external_semaphore_win32"</span>);
-<a href=#3280 id=3280 data-nosnippet>3280</a>                <span class="kw">crate</span>::DeviceError::Unexpected
-<a href=#3281 id=3281 data-nosnippet>3281</a>            })<span class="question-mark">?</span>;
-<a href=#3282 id=3282 data-nosnippet>3282</a>
-<a href=#3283 id=3283 data-nosnippet>3283</a>        <span class="kw">let </span>import_info = vk::ImportSemaphoreWin32HandleInfoKHR::default()
-<a href=#3284 id=3284 data-nosnippet>3284</a>            .semaphore(semaphore)
-<a href=#3285 id=3285 data-nosnippet>3285</a>            .handle_type(vk::ExternalSemaphoreHandleTypeFlags::D3D12_FENCE)
-<a href=#3286 id=3286 data-nosnippet>3286</a>            .handle(handle.<span class="number">0 </span><span class="kw">as _</span>);
-<a href=#3287 id=3287 data-nosnippet>3287</a>
-<a href=#3288 id=3288 data-nosnippet>3288</a>        <span class="kw">unsafe </span>{ ext.import_semaphore_win32_handle(<span class="kw-2">&amp;</span>import_info) }
-<a href=#3289 id=3289 data-nosnippet>3289</a>            .map_err(<span class="kw">super</span>::map_host_device_oom_err)<span class="question-mark">?</span>;
-<a href=#3290 id=3290 data-nosnippet>3290</a>        <span class="prelude-val">Ok</span>(())
-<a href=#3291 id=3291 data-nosnippet>3291</a>    }
-<a href=#3292 id=3292 data-nosnippet>3292</a>    <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>wait_for_fence(
-<a href=#3293 id=3293 data-nosnippet>3293</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
-<a href=#3294 id=3294 data-nosnippet>3294</a>        fence: <span class="kw-2">&amp;</span><span class="kw">super</span>::Fence,
-<a href=#3295 id=3295 data-nosnippet>3295</a>        wait_value: <span class="kw">crate</span>::FenceValue,
-<a href=#3296 id=3296 data-nosnippet>3296</a>        timeout_ns: u64,
-<a href=#3297 id=3297 data-nosnippet>3297</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;bool, <span class="kw">crate</span>::DeviceError&gt; {
-<a href=#3298 id=3298 data-nosnippet>3298</a>        <span class="macro">profiling::scope!</span>(<span class="string">"Device::wait"</span>);
-<a href=#3299 id=3299 data-nosnippet>3299</a>        <span class="kw">match </span><span class="kw-2">*</span>fence {
-<a href=#3300 id=3300 data-nosnippet>3300</a>            <span class="kw">super</span>::Fence::TimelineSemaphore(raw) =&gt; {
-<a href=#3301 id=3301 data-nosnippet>3301</a>                <span class="kw">let </span>semaphores = [raw];
-<a href=#3302 id=3302 data-nosnippet>3302</a>                <span class="kw">let </span>values = [wait_value];
-<a href=#3303 id=3303 data-nosnippet>3303</a>                <span class="kw">let </span>vk_info = vk::SemaphoreWaitInfo::default()
-<a href=#3304 id=3304 data-nosnippet>3304</a>                    .semaphores(<span class="kw-2">&amp;</span>semaphores)
-<a href=#3305 id=3305 data-nosnippet>3305</a>                    .values(<span class="kw-2">&amp;</span>values);
-<a href=#3306 id=3306 data-nosnippet>3306</a>                <span class="kw">let </span>result = <span class="kw">match </span><span class="self">self</span>.extension_fns.timeline_semaphore {
-<a href=#3307 id=3307 data-nosnippet>3307</a>                    <span class="prelude-val">Some</span>(<span class="kw">super</span>::ExtensionFn::Extension(<span class="kw-2">ref </span>ext)) =&gt; <span class="kw">unsafe </span>{
-<a href=#3308 id=3308 data-nosnippet>3308</a>                        ext.wait_semaphores(<span class="kw-2">&amp;</span>vk_info, timeout_ns)
-<a href=#3309 id=3309 data-nosnippet>3309</a>                    },
-<a href=#3310 id=3310 data-nosnippet>3310</a>                    <span class="prelude-val">Some</span>(<span class="kw">super</span>::ExtensionFn::Promoted) =&gt; <span class="kw">unsafe </span>{
-<a href=#3311 id=3311 data-nosnippet>3311</a>                        <span class="self">self</span>.raw.wait_semaphores(<span class="kw-2">&amp;</span>vk_info, timeout_ns)
-<a href=#3312 id=3312 data-nosnippet>3312</a>                    },
-<a href=#3313 id=3313 data-nosnippet>3313</a>                    <span class="prelude-val">None </span>=&gt; <span class="macro">unreachable!</span>(),
-<a href=#3314 id=3314 data-nosnippet>3314</a>                };
-<a href=#3315 id=3315 data-nosnippet>3315</a>                <span class="kw">match </span>result {
-<a href=#3316 id=3316 data-nosnippet>3316</a>                    <span class="prelude-val">Ok</span>(()) =&gt; <span class="prelude-val">Ok</span>(<span class="bool-val">true</span>),
-<a href=#3317 id=3317 data-nosnippet>3317</a>                    <span class="prelude-val">Err</span>(vk::Result::TIMEOUT) =&gt; <span class="prelude-val">Ok</span>(<span class="bool-val">false</span>),
-<a href=#3318 id=3318 data-nosnippet>3318</a>                    <span class="prelude-val">Err</span>(other) =&gt; <span class="prelude-val">Err</span>(<span class="kw">super</span>::map_host_device_oom_and_lost_err(other)),
-<a href=#3319 id=3319 data-nosnippet>3319</a>                }
-<a href=#3320 id=3320 data-nosnippet>3320</a>            }
-<a href=#3321 id=3321 data-nosnippet>3321</a>            <span class="kw">super</span>::Fence::FencePool(<span class="kw-2">ref </span>pool) =&gt; {
-<a href=#3322 id=3322 data-nosnippet>3322</a>                <span class="kw">let </span>pool = pool.read();
-<a href=#3323 id=3323 data-nosnippet>3323</a>                <span class="kw">let </span><span class="kw">super</span>::FencePool {
-<a href=#3324 id=3324 data-nosnippet>3324</a>                    last_completed,
-<a href=#3325 id=3325 data-nosnippet>3325</a>                    <span class="kw-2">ref </span>active,
-<a href=#3326 id=3326 data-nosnippet>3326</a>                    free: <span class="kw">_</span>,
-<a href=#3327 id=3327 data-nosnippet>3327</a>                } = <span class="kw-2">*</span>pool;
-<a href=#3328 id=3328 data-nosnippet>3328</a>                <span class="kw">if </span>wait_value &lt;= last_completed {
-<a href=#3329 id=3329 data-nosnippet>3329</a>                    <span class="prelude-val">Ok</span>(<span class="bool-val">true</span>)
-<a href=#3330 id=3330 data-nosnippet>3330</a>                } <span class="kw">else </span>{
-<a href=#3331 id=3331 data-nosnippet>3331</a>                    <span class="kw">match </span>active.iter().find(|&amp;&amp;(value, <span class="kw">_</span>)| value &gt;= wait_value) {
-<a href=#3332 id=3332 data-nosnippet>3332</a>                        <span class="prelude-val">Some</span>((<span class="kw">_</span>, fence)) =&gt; {
-<a href=#3333 id=3333 data-nosnippet>3333</a>                            <span class="comment">// clone to show we are using this fence while the pool is unlocked.
-<a href=#3334 id=3334 data-nosnippet>3334</a>                            </span><span class="kw">let </span>fence = fence.clone();
-<a href=#3335 id=3335 data-nosnippet>3335</a>                            drop(pool);
-<a href=#3336 id=3336 data-nosnippet>3336</a>                            <span class="kw">match unsafe </span>{
-<a href=#3337 id=3337 data-nosnippet>3337</a>                                <span class="self">self</span>.raw.wait_for_fences(
-<a href=#3338 id=3338 data-nosnippet>3338</a>                                    core::slice::from_ref(<span class="kw-2">&amp;</span>fence),
-<a href=#3339 id=3339 data-nosnippet>3339</a>                                    <span class="bool-val">true</span>,
-<a href=#3340 id=3340 data-nosnippet>3340</a>                                    timeout_ns,
-<a href=#3341 id=3341 data-nosnippet>3341</a>                                )
-<a href=#3342 id=3342 data-nosnippet>3342</a>                            } {
-<a href=#3343 id=3343 data-nosnippet>3343</a>                                <span class="prelude-val">Ok</span>(()) =&gt; <span class="prelude-val">Ok</span>(<span class="bool-val">true</span>),
-<a href=#3344 id=3344 data-nosnippet>3344</a>                                <span class="prelude-val">Err</span>(vk::Result::TIMEOUT) =&gt; <span class="prelude-val">Ok</span>(<span class="bool-val">false</span>),
-<a href=#3345 id=3345 data-nosnippet>3345</a>                                <span class="prelude-val">Err</span>(other) =&gt; <span class="prelude-val">Err</span>(<span class="kw">super</span>::map_host_device_oom_and_lost_err(other)),
-<a href=#3346 id=3346 data-nosnippet>3346</a>                            }
-<a href=#3347 id=3347 data-nosnippet>3347</a>                        }
-<a href=#3348 id=3348 data-nosnippet>3348</a>                        <span class="prelude-val">None </span>=&gt; {
-<a href=#3349 id=3349 data-nosnippet>3349</a>                            <span class="kw">crate</span>::hal_usage_error(<span class="macro">format!</span>(
-<a href=#3350 id=3350 data-nosnippet>3350</a>                                <span class="string">"no signals reached value {wait_value}"
-<a href=#3351 id=3351 data-nosnippet>3351</a>                            </span>));
-<a href=#3352 id=3352 data-nosnippet>3352</a>                        }
-<a href=#3353 id=3353 data-nosnippet>3353</a>                    }
-<a href=#3354 id=3354 data-nosnippet>3354</a>                }
-<a href=#3355 id=3355 data-nosnippet>3355</a>            }
-<a href=#3356 id=3356 data-nosnippet>3356</a>        }
-<a href=#3357 id=3357 data-nosnippet>3357</a>    }
-<a href=#3358 id=3358 data-nosnippet>3358</a>}
-<a href=#3359 id=3359 data-nosnippet>3359</a>
-<a href=#3360 id=3360 data-nosnippet>3360</a><span class="kw">struct </span>ImageWithoutMemory {
-<a href=#3361 id=3361 data-nosnippet>3361</a>    raw: vk::Image,
-<a href=#3362 id=3362 data-nosnippet>3362</a>    requirements: vk::MemoryRequirements,
-<a href=#3363 id=3363 data-nosnippet>3363</a>}
+<a href=#3191 id=3191 data-nosnippet>3191</a>                &amp; MAX_U24)
+<a href=#3192 id=3192 data-nosnippet>3192</a>                | (conv::map_acceleration_structure_instance_flags(<span class="kw-2">&amp;</span>instance.flags).as_raw() &lt;&lt; <span class="number">24</span>),
+<a href=#3193 id=3193 data-nosnippet>3193</a>            acceleration_structure_reference: instance.blas_address,
+<a href=#3194 id=3194 data-nosnippet>3194</a>        };
+<a href=#3195 id=3195 data-nosnippet>3195</a>        to_extend.extend_from_slice(bytemuck::bytes_of(<span class="kw-2">&amp;</span>temp))
+<a href=#3196 id=3196 data-nosnippet>3196</a>    }
+<a href=#3197 id=3197 data-nosnippet>3197</a>
+<a href=#3198 id=3198 data-nosnippet>3198</a>    <span class="kw">fn </span>check_if_oom(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="prelude-ty">Result</span>&lt;(), <span class="kw">crate</span>::DeviceError&gt; {
+<a href=#3199 id=3199 data-nosnippet>3199</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(threshold) = <span class="self">self
+<a href=#3200 id=3200 data-nosnippet>3200</a>            </span>.shared
+<a href=#3201 id=3201 data-nosnippet>3201</a>            .instance
+<a href=#3202 id=3202 data-nosnippet>3202</a>            .memory_budget_thresholds
+<a href=#3203 id=3203 data-nosnippet>3203</a>            .for_device_loss
+<a href=#3204 id=3204 data-nosnippet>3204</a>        <span class="kw">else </span>{
+<a href=#3205 id=3205 data-nosnippet>3205</a>            <span class="kw">return </span><span class="prelude-val">Ok</span>(());
+<a href=#3206 id=3206 data-nosnippet>3206</a>        };
+<a href=#3207 id=3207 data-nosnippet>3207</a>
+<a href=#3208 id=3208 data-nosnippet>3208</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(memory_properties) = <span class="self">self</span>.get_memory_properties() <span class="kw">else </span>{
+<a href=#3209 id=3209 data-nosnippet>3209</a>            <span class="kw">return </span><span class="prelude-val">Ok</span>(());
+<a href=#3210 id=3210 data-nosnippet>3210</a>        };
+<a href=#3211 id=3211 data-nosnippet>3211</a>
+<a href=#3212 id=3212 data-nosnippet>3212</a>        <span class="kw">for </span>i <span class="kw">in </span><span class="number">0</span>..memory_properties.heaps().len() {
+<a href=#3213 id=3213 data-nosnippet>3213</a>            <span class="kw">let </span>heap_usage = memory_properties.heap_usage()[i];
+<a href=#3214 id=3214 data-nosnippet>3214</a>            <span class="kw">let </span>heap_budget = memory_properties.heap_budget()[i];
+<a href=#3215 id=3215 data-nosnippet>3215</a>
+<a href=#3216 id=3216 data-nosnippet>3216</a>            <span class="kw">if </span>heap_usage &gt;= heap_budget / <span class="number">100 </span>* threshold <span class="kw">as </span>u64 {
+<a href=#3217 id=3217 data-nosnippet>3217</a>                <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="kw">crate</span>::DeviceError::OutOfMemory);
+<a href=#3218 id=3218 data-nosnippet>3218</a>            }
+<a href=#3219 id=3219 data-nosnippet>3219</a>        }
+<a href=#3220 id=3220 data-nosnippet>3220</a>
+<a href=#3221 id=3221 data-nosnippet>3221</a>        <span class="prelude-val">Ok</span>(())
+<a href=#3222 id=3222 data-nosnippet>3222</a>    }
+<a href=#3223 id=3223 data-nosnippet>3223</a>}
+<a href=#3224 id=3224 data-nosnippet>3224</a>
+<a href=#3225 id=3225 data-nosnippet>3225</a><span class="kw">impl </span><span class="kw">super</span>::DeviceShared {
+<a href=#3226 id=3226 data-nosnippet>3226</a>    <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>new_binary_semaphore(
+<a href=#3227 id=3227 data-nosnippet>3227</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
+<a href=#3228 id=3228 data-nosnippet>3228</a>        name: <span class="kw-2">&amp;</span>str,
+<a href=#3229 id=3229 data-nosnippet>3229</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;vk::Semaphore, <span class="kw">crate</span>::DeviceError&gt; {
+<a href=#3230 id=3230 data-nosnippet>3230</a>        <span class="kw">unsafe </span>{
+<a href=#3231 id=3231 data-nosnippet>3231</a>            <span class="kw">let </span>semaphore = <span class="self">self
+<a href=#3232 id=3232 data-nosnippet>3232</a>                </span>.raw
+<a href=#3233 id=3233 data-nosnippet>3233</a>                .create_semaphore(<span class="kw-2">&amp;</span>vk::SemaphoreCreateInfo::default(), <span class="prelude-val">None</span>)
+<a href=#3234 id=3234 data-nosnippet>3234</a>                .map_err(<span class="kw">super</span>::map_host_device_oom_err)<span class="question-mark">?</span>;
+<a href=#3235 id=3235 data-nosnippet>3235</a>
+<a href=#3236 id=3236 data-nosnippet>3236</a>            <span class="kw">if </span>!<span class="self">self
+<a href=#3237 id=3237 data-nosnippet>3237</a>                </span>.instance
+<a href=#3238 id=3238 data-nosnippet>3238</a>                .flags
+<a href=#3239 id=3239 data-nosnippet>3239</a>                .contains(wgt::InstanceFlags::DISCARD_HAL_LABELS)
+<a href=#3240 id=3240 data-nosnippet>3240</a>            {
+<a href=#3241 id=3241 data-nosnippet>3241</a>                <span class="self">self</span>.set_object_name(semaphore, name);
+<a href=#3242 id=3242 data-nosnippet>3242</a>            }
+<a href=#3243 id=3243 data-nosnippet>3243</a>
+<a href=#3244 id=3244 data-nosnippet>3244</a>            <span class="prelude-val">Ok</span>(semaphore)
+<a href=#3245 id=3245 data-nosnippet>3245</a>        }
+<a href=#3246 id=3246 data-nosnippet>3246</a>    }
+<a href=#3247 id=3247 data-nosnippet>3247</a>
+<a href=#3248 id=3248 data-nosnippet>3248</a>    <span class="doccomment">/// Creates a timeline semaphore with an initial value of 0.
+<a href=#3249 id=3249 data-nosnippet>3249</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>new_timeline_semaphore(
+<a href=#3250 id=3250 data-nosnippet>3250</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
+<a href=#3251 id=3251 data-nosnippet>3251</a>        name: <span class="kw-2">&amp;</span>str,
+<a href=#3252 id=3252 data-nosnippet>3252</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;vk::Semaphore, <span class="kw">crate</span>::DeviceError&gt; {
+<a href=#3253 id=3253 data-nosnippet>3253</a>        <span class="kw">let </span><span class="kw-2">mut </span>type_info =
+<a href=#3254 id=3254 data-nosnippet>3254</a>            vk::SemaphoreTypeCreateInfo::default().semaphore_type(vk::SemaphoreType::TIMELINE);
+<a href=#3255 id=3255 data-nosnippet>3255</a>        <span class="kw">let </span>info = vk::SemaphoreCreateInfo::default().push_next(<span class="kw-2">&amp;mut </span>type_info);
+<a href=#3256 id=3256 data-nosnippet>3256</a>        <span class="kw">let </span>semaphore = <span class="kw">unsafe </span>{ <span class="self">self</span>.raw.create_semaphore(<span class="kw-2">&amp;</span>info, <span class="prelude-val">None</span>) }
+<a href=#3257 id=3257 data-nosnippet>3257</a>            .map_err(<span class="kw">super</span>::map_host_device_oom_err)<span class="question-mark">?</span>;
+<a href=#3258 id=3258 data-nosnippet>3258</a>        <span class="kw">unsafe </span>{ <span class="self">self</span>.set_object_name(semaphore, name) };
+<a href=#3259 id=3259 data-nosnippet>3259</a>        <span class="prelude-val">Ok</span>(semaphore)
+<a href=#3260 id=3260 data-nosnippet>3260</a>    }
+<a href=#3261 id=3261 data-nosnippet>3261</a>
+<a href=#3262 id=3262 data-nosnippet>3262</a>    <span class="doccomment">/// Imports a shared D3D11/D3D12 fence (an `ID3D11Fence`/`ID3D12Fence` NT handle) into an
+<a href=#3263 id=3263 data-nosnippet>3263</a>    /// existing timeline `semaphore`, so the same monotonic counter is visible to both APIs.
+<a href=#3264 id=3264 data-nosnippet>3264</a>    ///
+<a href=#3265 id=3265 data-nosnippet>3265</a>    /// # Safety
+<a href=#3266 id=3266 data-nosnippet>3266</a>    ///
+<a href=#3267 id=3267 data-nosnippet>3267</a>    /// - `handle` must be a valid shared NT handle to an `ID3D11Fence`/`ID3D12Fence`.
+<a href=#3268 id=3268 data-nosnippet>3268</a>    /// - `semaphore` must be a timeline semaphore with no pending operations.
+<a href=#3269 id=3269 data-nosnippet>3269</a>    </span><span class="attr">#[cfg(windows)]
+<a href=#3270 id=3270 data-nosnippet>3270</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">unsafe fn </span>import_timeline_semaphore_d3d12_fence(
+<a href=#3271 id=3271 data-nosnippet>3271</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
+<a href=#3272 id=3272 data-nosnippet>3272</a>        semaphore: vk::Semaphore,
+<a href=#3273 id=3273 data-nosnippet>3273</a>        handle: windows::Win32::Foundation::HANDLE,
+<a href=#3274 id=3274 data-nosnippet>3274</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;(), <span class="kw">crate</span>::DeviceError&gt; {
+<a href=#3275 id=3275 data-nosnippet>3275</a>        <span class="kw">let </span>ext = <span class="self">self
+<a href=#3276 id=3276 data-nosnippet>3276</a>            </span>.extension_fns
+<a href=#3277 id=3277 data-nosnippet>3277</a>            .external_semaphore_win32
+<a href=#3278 id=3278 data-nosnippet>3278</a>            .as_ref()
+<a href=#3279 id=3279 data-nosnippet>3279</a>            .ok_or_else(|| {
+<a href=#3280 id=3280 data-nosnippet>3280</a>                <span class="macro">log::error!</span>(<span class="string">"Vulkan driver does not support VK_KHR_external_semaphore_win32"</span>);
+<a href=#3281 id=3281 data-nosnippet>3281</a>                <span class="kw">crate</span>::DeviceError::Unexpected
+<a href=#3282 id=3282 data-nosnippet>3282</a>            })<span class="question-mark">?</span>;
+<a href=#3283 id=3283 data-nosnippet>3283</a>
+<a href=#3284 id=3284 data-nosnippet>3284</a>        <span class="kw">let </span>import_info = vk::ImportSemaphoreWin32HandleInfoKHR::default()
+<a href=#3285 id=3285 data-nosnippet>3285</a>            .semaphore(semaphore)
+<a href=#3286 id=3286 data-nosnippet>3286</a>            .handle_type(vk::ExternalSemaphoreHandleTypeFlags::D3D12_FENCE)
+<a href=#3287 id=3287 data-nosnippet>3287</a>            .handle(handle.<span class="number">0 </span><span class="kw">as _</span>);
+<a href=#3288 id=3288 data-nosnippet>3288</a>
+<a href=#3289 id=3289 data-nosnippet>3289</a>        <span class="kw">unsafe </span>{ ext.import_semaphore_win32_handle(<span class="kw-2">&amp;</span>import_info) }
+<a href=#3290 id=3290 data-nosnippet>3290</a>            .map_err(<span class="kw">super</span>::map_host_device_oom_err)<span class="question-mark">?</span>;
+<a href=#3291 id=3291 data-nosnippet>3291</a>        <span class="prelude-val">Ok</span>(())
+<a href=#3292 id=3292 data-nosnippet>3292</a>    }
+<a href=#3293 id=3293 data-nosnippet>3293</a>    <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>wait_for_fence(
+<a href=#3294 id=3294 data-nosnippet>3294</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
+<a href=#3295 id=3295 data-nosnippet>3295</a>        fence: <span class="kw-2">&amp;</span><span class="kw">super</span>::Fence,
+<a href=#3296 id=3296 data-nosnippet>3296</a>        wait_value: <span class="kw">crate</span>::FenceValue,
+<a href=#3297 id=3297 data-nosnippet>3297</a>        timeout_ns: u64,
+<a href=#3298 id=3298 data-nosnippet>3298</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;bool, <span class="kw">crate</span>::DeviceError&gt; {
+<a href=#3299 id=3299 data-nosnippet>3299</a>        <span class="macro">profiling::scope!</span>(<span class="string">"Device::wait"</span>);
+<a href=#3300 id=3300 data-nosnippet>3300</a>        <span class="kw">match </span><span class="kw-2">*</span>fence {
+<a href=#3301 id=3301 data-nosnippet>3301</a>            <span class="kw">super</span>::Fence::TimelineSemaphore(raw) =&gt; {
+<a href=#3302 id=3302 data-nosnippet>3302</a>                <span class="kw">let </span>semaphores = [raw];
+<a href=#3303 id=3303 data-nosnippet>3303</a>                <span class="kw">let </span>values = [wait_value];
+<a href=#3304 id=3304 data-nosnippet>3304</a>                <span class="kw">let </span>vk_info = vk::SemaphoreWaitInfo::default()
+<a href=#3305 id=3305 data-nosnippet>3305</a>                    .semaphores(<span class="kw-2">&amp;</span>semaphores)
+<a href=#3306 id=3306 data-nosnippet>3306</a>                    .values(<span class="kw-2">&amp;</span>values);
+<a href=#3307 id=3307 data-nosnippet>3307</a>                <span class="kw">let </span>result = <span class="kw">match </span><span class="self">self</span>.extension_fns.timeline_semaphore {
+<a href=#3308 id=3308 data-nosnippet>3308</a>                    <span class="prelude-val">Some</span>(<span class="kw">super</span>::ExtensionFn::Extension(<span class="kw-2">ref </span>ext)) =&gt; <span class="kw">unsafe </span>{
+<a href=#3309 id=3309 data-nosnippet>3309</a>                        ext.wait_semaphores(<span class="kw-2">&amp;</span>vk_info, timeout_ns)
+<a href=#3310 id=3310 data-nosnippet>3310</a>                    },
+<a href=#3311 id=3311 data-nosnippet>3311</a>                    <span class="prelude-val">Some</span>(<span class="kw">super</span>::ExtensionFn::Promoted) =&gt; <span class="kw">unsafe </span>{
+<a href=#3312 id=3312 data-nosnippet>3312</a>                        <span class="self">self</span>.raw.wait_semaphores(<span class="kw-2">&amp;</span>vk_info, timeout_ns)
+<a href=#3313 id=3313 data-nosnippet>3313</a>                    },
+<a href=#3314 id=3314 data-nosnippet>3314</a>                    <span class="prelude-val">None </span>=&gt; <span class="macro">unreachable!</span>(),
+<a href=#3315 id=3315 data-nosnippet>3315</a>                };
+<a href=#3316 id=3316 data-nosnippet>3316</a>                <span class="kw">match </span>result {
+<a href=#3317 id=3317 data-nosnippet>3317</a>                    <span class="prelude-val">Ok</span>(()) =&gt; <span class="prelude-val">Ok</span>(<span class="bool-val">true</span>),
+<a href=#3318 id=3318 data-nosnippet>3318</a>                    <span class="prelude-val">Err</span>(vk::Result::TIMEOUT) =&gt; <span class="prelude-val">Ok</span>(<span class="bool-val">false</span>),
+<a href=#3319 id=3319 data-nosnippet>3319</a>                    <span class="prelude-val">Err</span>(other) =&gt; <span class="prelude-val">Err</span>(<span class="kw">super</span>::map_host_device_oom_and_lost_err(other)),
+<a href=#3320 id=3320 data-nosnippet>3320</a>                }
+<a href=#3321 id=3321 data-nosnippet>3321</a>            }
+<a href=#3322 id=3322 data-nosnippet>3322</a>            <span class="kw">super</span>::Fence::FencePool(<span class="kw-2">ref </span>pool) =&gt; {
+<a href=#3323 id=3323 data-nosnippet>3323</a>                <span class="kw">let </span>pool = pool.read();
+<a href=#3324 id=3324 data-nosnippet>3324</a>                <span class="kw">let </span><span class="kw">super</span>::FencePool {
+<a href=#3325 id=3325 data-nosnippet>3325</a>                    last_completed,
+<a href=#3326 id=3326 data-nosnippet>3326</a>                    <span class="kw-2">ref </span>active,
+<a href=#3327 id=3327 data-nosnippet>3327</a>                    free: <span class="kw">_</span>,
+<a href=#3328 id=3328 data-nosnippet>3328</a>                } = <span class="kw-2">*</span>pool;
+<a href=#3329 id=3329 data-nosnippet>3329</a>                <span class="kw">if </span>wait_value &lt;= last_completed {
+<a href=#3330 id=3330 data-nosnippet>3330</a>                    <span class="prelude-val">Ok</span>(<span class="bool-val">true</span>)
+<a href=#3331 id=3331 data-nosnippet>3331</a>                } <span class="kw">else </span>{
+<a href=#3332 id=3332 data-nosnippet>3332</a>                    <span class="kw">match </span>active.iter().find(|&amp;&amp;(value, <span class="kw">_</span>)| value &gt;= wait_value) {
+<a href=#3333 id=3333 data-nosnippet>3333</a>                        <span class="prelude-val">Some</span>((<span class="kw">_</span>, fence)) =&gt; {
+<a href=#3334 id=3334 data-nosnippet>3334</a>                            <span class="comment">// clone to show we are using this fence while the pool is unlocked.
+<a href=#3335 id=3335 data-nosnippet>3335</a>                            </span><span class="kw">let </span>fence = fence.clone();
+<a href=#3336 id=3336 data-nosnippet>3336</a>                            drop(pool);
+<a href=#3337 id=3337 data-nosnippet>3337</a>                            <span class="kw">match unsafe </span>{
+<a href=#3338 id=3338 data-nosnippet>3338</a>                                <span class="self">self</span>.raw.wait_for_fences(
+<a href=#3339 id=3339 data-nosnippet>3339</a>                                    core::slice::from_ref(<span class="kw-2">&amp;</span>fence),
+<a href=#3340 id=3340 data-nosnippet>3340</a>                                    <span class="bool-val">true</span>,
+<a href=#3341 id=3341 data-nosnippet>3341</a>                                    timeout_ns,
+<a href=#3342 id=3342 data-nosnippet>3342</a>                                )
+<a href=#3343 id=3343 data-nosnippet>3343</a>                            } {
+<a href=#3344 id=3344 data-nosnippet>3344</a>                                <span class="prelude-val">Ok</span>(()) =&gt; <span class="prelude-val">Ok</span>(<span class="bool-val">true</span>),
+<a href=#3345 id=3345 data-nosnippet>3345</a>                                <span class="prelude-val">Err</span>(vk::Result::TIMEOUT) =&gt; <span class="prelude-val">Ok</span>(<span class="bool-val">false</span>),
+<a href=#3346 id=3346 data-nosnippet>3346</a>                                <span class="prelude-val">Err</span>(other) =&gt; <span class="prelude-val">Err</span>(<span class="kw">super</span>::map_host_device_oom_and_lost_err(other)),
+<a href=#3347 id=3347 data-nosnippet>3347</a>                            }
+<a href=#3348 id=3348 data-nosnippet>3348</a>                        }
+<a href=#3349 id=3349 data-nosnippet>3349</a>                        <span class="prelude-val">None </span>=&gt; {
+<a href=#3350 id=3350 data-nosnippet>3350</a>                            <span class="kw">crate</span>::hal_usage_error(<span class="macro">format!</span>(
+<a href=#3351 id=3351 data-nosnippet>3351</a>                                <span class="string">"no signals reached value {wait_value}"
+<a href=#3352 id=3352 data-nosnippet>3352</a>                            </span>));
+<a href=#3353 id=3353 data-nosnippet>3353</a>                        }
+<a href=#3354 id=3354 data-nosnippet>3354</a>                    }
+<a href=#3355 id=3355 data-nosnippet>3355</a>                }
+<a href=#3356 id=3356 data-nosnippet>3356</a>            }
+<a href=#3357 id=3357 data-nosnippet>3357</a>        }
+<a href=#3358 id=3358 data-nosnippet>3358</a>    }
+<a href=#3359 id=3359 data-nosnippet>3359</a>}
+<a href=#3360 id=3360 data-nosnippet>3360</a>
+<a href=#3361 id=3361 data-nosnippet>3361</a><span class="kw">struct </span>ImageWithoutMemory {
+<a href=#3362 id=3362 data-nosnippet>3362</a>    raw: vk::Image,
+<a href=#3363 id=3363 data-nosnippet>3363</a>    requirements: vk::MemoryRequirements,
+<a href=#3364 id=3364 data-nosnippet>3364</a>}
 </code></pre></div></section></main></body></html>
