@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"enum":["Error"],"struct":["BoundBindGroupLayouts","Entry"]};
+window.SIDEBAR_ITEMS = {"fn":["check"]};
