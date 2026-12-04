@@ -83,31 +83,57 @@
 <a href=#83 id=83 data-nosnippet>83</a>    </span><span class="kw">pub fn </span>trace_rays(<span class="kw-2">&amp;mut </span><span class="self">self</span>, x: u32, y: u32, z: u32) {
 <a href=#84 id=84 data-nosnippet>84</a>        <span class="self">self</span>.inner.trace_rays(x, y, z);
 <a href=#85 id=85 data-nosnippet>85</a>    }
-<a href=#86 id=86 data-nosnippet>86</a>}
-<a href=#87 id=87 data-nosnippet>87</a>
-<a href=#88 id=88 data-nosnippet>88</a><span class="doccomment">/// [`Features::IMMEDIATES`] must be enabled on the device in order to call these functions.
-<a href=#89 id=89 data-nosnippet>89</a></span><span class="kw">impl </span>RayTracingPass&lt;<span class="lifetime">'_</span>&gt; {
-<a href=#90 id=90 data-nosnippet>90</a>    <span class="doccomment">/// Set immediate data for subsequent [RayTracingPass::trace_rays] calls.
+<a href=#86 id=86 data-nosnippet>86</a>
+<a href=#87 id=87 data-nosnippet>87</a>    <span class="doccomment">/// Traces rays with the current ray tracing pipeline, with the number of rays read from
+<a href=#88 id=88 data-nosnippet>88</a>    /// `indirect_buffer`.
+<a href=#89 id=89 data-nosnippet>89</a>    ///
+<a href=#90 id=90 data-nosnippet>90</a>    /// Requires [`Features::EXPERIMENTAL_RAY_TRACING_PIPELINES_INDIRECT`].
 <a href=#91 id=91 data-nosnippet>91</a>    ///
-<a href=#92 id=92 data-nosnippet>92</a>    /// Write the bytes in `data` at offset `offset` within immediate data
-<a href=#93 id=93 data-nosnippet>93</a>    /// storage.  Both `offset` and the length of `data` must be
-<a href=#94 id=94 data-nosnippet>94</a>    /// multiples of [`crate::IMMEDIATE_DATA_ALIGNMENT`], which is always 4.
-<a href=#95 id=95 data-nosnippet>95</a>    ///
-<a href=#96 id=96 data-nosnippet>96</a>    /// For example, if `offset` is `4` and `data` is eight bytes long, this
-<a href=#97 id=97 data-nosnippet>97</a>    /// call will write `data` to bytes `4..12` of immediate data storage.
-<a href=#98 id=98 data-nosnippet>98</a>    </span><span class="kw">pub fn </span>set_immediates(<span class="kw-2">&amp;mut </span><span class="self">self</span>, offset: u32, data: <span class="kw-2">&amp;</span>[u8]) {
-<a href=#99 id=99 data-nosnippet>99</a>        <span class="self">self</span>.inner.set_immediates(offset, data);
-<a href=#100 id=100 data-nosnippet>100</a>    }
-<a href=#101 id=101 data-nosnippet>101</a>}
-<a href=#102 id=102 data-nosnippet>102</a>
-<a href=#103 id=103 data-nosnippet>103</a><span class="doccomment">/// Describes the attachments of a ray tracing pass.
-<a href=#104 id=104 data-nosnippet>104</a>///
-<a href=#105 id=105 data-nosnippet>105</a>/// For use with [`CommandEncoder::begin_ray_tracing_pass`].
-<a href=#106 id=106 data-nosnippet>106</a></span><span class="attr">#[derive(Clone, Default, Debug)]
-<a href=#107 id=107 data-nosnippet>107</a></span><span class="kw">pub struct </span>RayTracingPassDescriptor&lt;<span class="lifetime">'a</span>&gt; {
-<a href=#108 id=108 data-nosnippet>108</a>    <span class="doccomment">/// Debug label of the ray tracing pass. This will show up in graphics debuggers for easy identification.
-<a href=#109 id=109 data-nosnippet>109</a>    </span><span class="kw">pub </span>label: Label&lt;<span class="lifetime">'a</span>&gt;,
-<a href=#110 id=110 data-nosnippet>110</a>}
-<a href=#111 id=111 data-nosnippet>111</a><span class="attr">#[cfg(send_sync)]
-<a href=#112 id=112 data-nosnippet>112</a></span><span class="macro">static_assertions::assert_impl_all!</span>(RayTracingPassDescriptor&lt;<span class="lifetime">'_</span>&gt;: Send, Sync);
+<a href=#92 id=92 data-nosnippet>92</a>    /// The buffer must have [`BufferUsages::INDIRECT`] and `indirect_offset` must be a multiple
+<a href=#93 id=93 data-nosnippet>93</a>    /// of 4. The structure expected in `indirect_buffer` has the same layout as
+<a href=#94 id=94 data-nosnippet>94</a>    /// [`DispatchIndirectArgs`](crate::util::DispatchIndirectArgs), with `x`, `y` and `z` being
+<a href=#95 id=95 data-nosnippet>95</a>    /// the number of rays in each dimension.
+<a href=#96 id=96 data-nosnippet>96</a>    ///
+<a href=#97 id=97 data-nosnippet>97</a>    /// If [`InstanceFlags::VALIDATION_INDIRECT_CALL`] is enabled, the call traces no rays if the
+<a href=#98 id=98 data-nosnippet>98</a>    /// number of rays is above the limits that [`trace_rays`](Self::trace_rays) checks. If it is
+<a href=#99 id=99 data-nosnippet>99</a>    /// disabled, exceeding those limits is undefined behavior.
+<a href=#100 id=100 data-nosnippet>100</a>    ///
+<a href=#101 id=101 data-nosnippet>101</a>    /// [`BufferUsages::INDIRECT`]: crate::BufferUsages::INDIRECT
+<a href=#102 id=102 data-nosnippet>102</a>    /// [`Features::EXPERIMENTAL_RAY_TRACING_PIPELINES_INDIRECT`]: crate::Features::EXPERIMENTAL_RAY_TRACING_PIPELINES_INDIRECT
+<a href=#103 id=103 data-nosnippet>103</a>    /// [`InstanceFlags::VALIDATION_INDIRECT_CALL`]: crate::InstanceFlags::VALIDATION_INDIRECT_CALL
+<a href=#104 id=104 data-nosnippet>104</a>    </span><span class="kw">pub fn </span>trace_rays_indirect(
+<a href=#105 id=105 data-nosnippet>105</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
+<a href=#106 id=106 data-nosnippet>106</a>        indirect_buffer: <span class="kw-2">&amp;</span>Buffer,
+<a href=#107 id=107 data-nosnippet>107</a>        indirect_offset: BufferAddress,
+<a href=#108 id=108 data-nosnippet>108</a>    ) {
+<a href=#109 id=109 data-nosnippet>109</a>        <span class="self">self</span>.inner
+<a href=#110 id=110 data-nosnippet>110</a>            .trace_rays_indirect(<span class="kw-2">&amp;</span>indirect_buffer.inner, indirect_offset);
+<a href=#111 id=111 data-nosnippet>111</a>    }
+<a href=#112 id=112 data-nosnippet>112</a>}
+<a href=#113 id=113 data-nosnippet>113</a>
+<a href=#114 id=114 data-nosnippet>114</a><span class="doccomment">/// [`Features::IMMEDIATES`] must be enabled on the device in order to call these functions.
+<a href=#115 id=115 data-nosnippet>115</a></span><span class="kw">impl </span>RayTracingPass&lt;<span class="lifetime">'_</span>&gt; {
+<a href=#116 id=116 data-nosnippet>116</a>    <span class="doccomment">/// Set immediate data for subsequent [RayTracingPass::trace_rays] calls.
+<a href=#117 id=117 data-nosnippet>117</a>    ///
+<a href=#118 id=118 data-nosnippet>118</a>    /// Write the bytes in `data` at offset `offset` within immediate data
+<a href=#119 id=119 data-nosnippet>119</a>    /// storage.  Both `offset` and the length of `data` must be
+<a href=#120 id=120 data-nosnippet>120</a>    /// multiples of [`crate::IMMEDIATE_DATA_ALIGNMENT`], which is always 4.
+<a href=#121 id=121 data-nosnippet>121</a>    ///
+<a href=#122 id=122 data-nosnippet>122</a>    /// For example, if `offset` is `4` and `data` is eight bytes long, this
+<a href=#123 id=123 data-nosnippet>123</a>    /// call will write `data` to bytes `4..12` of immediate data storage.
+<a href=#124 id=124 data-nosnippet>124</a>    </span><span class="kw">pub fn </span>set_immediates(<span class="kw-2">&amp;mut </span><span class="self">self</span>, offset: u32, data: <span class="kw-2">&amp;</span>[u8]) {
+<a href=#125 id=125 data-nosnippet>125</a>        <span class="self">self</span>.inner.set_immediates(offset, data);
+<a href=#126 id=126 data-nosnippet>126</a>    }
+<a href=#127 id=127 data-nosnippet>127</a>}
+<a href=#128 id=128 data-nosnippet>128</a>
+<a href=#129 id=129 data-nosnippet>129</a><span class="doccomment">/// Describes the attachments of a ray tracing pass.
+<a href=#130 id=130 data-nosnippet>130</a>///
+<a href=#131 id=131 data-nosnippet>131</a>/// For use with [`CommandEncoder::begin_ray_tracing_pass`].
+<a href=#132 id=132 data-nosnippet>132</a></span><span class="attr">#[derive(Clone, Default, Debug)]
+<a href=#133 id=133 data-nosnippet>133</a></span><span class="kw">pub struct </span>RayTracingPassDescriptor&lt;<span class="lifetime">'a</span>&gt; {
+<a href=#134 id=134 data-nosnippet>134</a>    <span class="doccomment">/// Debug label of the ray tracing pass. This will show up in graphics debuggers for easy identification.
+<a href=#135 id=135 data-nosnippet>135</a>    </span><span class="kw">pub </span>label: Label&lt;<span class="lifetime">'a</span>&gt;,
+<a href=#136 id=136 data-nosnippet>136</a>}
+<a href=#137 id=137 data-nosnippet>137</a><span class="attr">#[cfg(send_sync)]
+<a href=#138 id=138 data-nosnippet>138</a></span><span class="macro">static_assertions::assert_impl_all!</span>(RayTracingPassDescriptor&lt;<span class="lifetime">'_</span>&gt;: Send, Sync);
 </code></pre></div></section></main></body></html>

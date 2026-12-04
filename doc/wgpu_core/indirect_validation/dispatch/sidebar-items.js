@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["calculate_src_buffer_binding_size"],"struct":["Dispatch","Params"]};
+window.SIDEBAR_ITEMS = {"constant":["SRC_BUFFER_SIZE"],"fn":["calculate_src_buffer_binding_size"],"struct":["Dispatch","Params","ValidationPipeline"]};
