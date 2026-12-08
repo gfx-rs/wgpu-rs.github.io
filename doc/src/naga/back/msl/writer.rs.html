@@ -7893,7 +7893,7 @@
 <a href=#7893 id=7893 data-nosnippet>7893</a>                };
 <a href=#7894 id=7894 data-nosnippet>7894</a>
 <a href=#7895 id=7895 data-nosnippet>7895</a>                <span class="kw">if </span>binding == <span class="kw-2">&amp;</span><span class="kw">crate</span>::Binding::BuiltIn(<span class="kw">crate</span>::BuiltIn::LocalInvocationIndex) {
-<a href=#7896 id=7896 data-nosnippet>7896</a>                    local_invocation_index = <span class="prelude-val">Some</span>(name_key);
+<a href=#7896 id=7896 data-nosnippet>7896</a>                    local_invocation_index = <span class="prelude-val">Some</span>(name.clone());
 <a href=#7897 id=7897 data-nosnippet>7897</a>                }
 <a href=#7898 id=7898 data-nosnippet>7898</a>
 <a href=#7899 id=7899 data-nosnippet>7899</a>                <span class="kw">let </span>ty_name = TypeContext {
@@ -8517,7 +8517,7 @@
 <a href=#8517 id=8517 data-nosnippet>8517</a>                    module,
 <a href=#8518 id=8518 data-nosnippet>8518</a>                    mod_info,
 <a href=#8519 id=8519 data-nosnippet>8519</a>                    fun_info,
-<a href=#8520 id=8520 data-nosnippet>8520</a>                    local_invocation_index,
+<a href=#8520 id=8520 data-nosnippet>8520</a>                    local_invocation_index.as_deref(),
 <a href=#8521 id=8521 data-nosnippet>8521</a>                    ep.stage,
 <a href=#8522 id=8522 data-nosnippet>8522</a>                )<span class="question-mark">?</span>;
 <a href=#8523 id=8523 data-nosnippet>8523</a>            }
@@ -8664,7 +8664,7 @@
 <a href=#8664 id=8664 data-nosnippet>8664</a>                    mod_info,
 <a href=#8665 id=8665 data-nosnippet>8665</a>                    fun_info,
 <a href=#8666 id=8666 data-nosnippet>8666</a>                    args,
-<a href=#8667 id=8667 data-nosnippet>8667</a>                    local_invocation_index,
+<a href=#8667 id=8667 data-nosnippet>8667</a>                    local_invocation_index: local_invocation_index.as_deref(),
 <a href=#8668 id=8668 data-nosnippet>8668</a>                    nested_name: <span class="kw-2">&amp;</span>nested_fun_name,
 <a href=#8669 id=8669 data-nosnippet>8669</a>                    outer_name: <span class="kw-2">&amp;</span>fun_name,
 <a href=#8670 id=8670 data-nosnippet>8670</a>                    out_mesh_info,
@@ -8818,7 +8818,7 @@
 <a href=#8818 id=8818 data-nosnippet>8818</a>            module: <span class="kw-2">&amp;</span><span class="kw">crate</span>::Module,
 <a href=#8819 id=8819 data-nosnippet>8819</a>            module_info: <span class="kw-2">&amp;</span>valid::ModuleInfo,
 <a href=#8820 id=8820 data-nosnippet>8820</a>            fun_info: <span class="kw-2">&amp;</span>valid::FunctionInfo,
-<a href=#8821 id=8821 data-nosnippet>8821</a>            local_invocation_index: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>NameKey&gt;,
+<a href=#8821 id=8821 data-nosnippet>8821</a>            local_invocation_index: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>str&gt;,
 <a href=#8822 id=8822 data-nosnippet>8822</a>            stage: <span class="kw">crate</span>::ShaderStage,
 <a href=#8823 id=8823 data-nosnippet>8823</a>        ) -&gt; BackendResult {
 <a href=#8824 id=8824 data-nosnippet>8824</a>            <span class="kw">let </span>level = back::Level(<span class="number">1</span>);
@@ -8827,128 +8827,126 @@
 <a href=#8827 id=8827 data-nosnippet>8827</a>                <span class="self">self</span>.out,
 <a href=#8828 id=8828 data-nosnippet>8828</a>                <span class="string">"{}if ({} == 0u) {{"</span>,
 <a href=#8829 id=8829 data-nosnippet>8829</a>                level,
-<a href=#8830 id=8830 data-nosnippet>8830</a>                local_invocation_index
-<a href=#8831 id=8831 data-nosnippet>8831</a>                    .map(|name_key| <span class="self">self</span>.names[name_key].as_str())
-<a href=#8832 id=8832 data-nosnippet>8832</a>                    .unwrap_or(<span class="string">"__local_invocation_index"</span>),
-<a href=#8833 id=8833 data-nosnippet>8833</a>            )<span class="question-mark">?</span>;
+<a href=#8830 id=8830 data-nosnippet>8830</a>                local_invocation_index.unwrap_or(<span class="string">"__local_invocation_index"</span>),
+<a href=#8831 id=8831 data-nosnippet>8831</a>            )<span class="question-mark">?</span>;
+<a href=#8832 id=8832 data-nosnippet>8832</a>
+<a href=#8833 id=8833 data-nosnippet>8833</a>            <span class="kw">let </span><span class="kw-2">mut </span>access_stack = AccessStack::new();
 <a href=#8834 id=8834 data-nosnippet>8834</a>
-<a href=#8835 id=8835 data-nosnippet>8835</a>            <span class="kw">let </span><span class="kw-2">mut </span>access_stack = AccessStack::new();
-<a href=#8836 id=8836 data-nosnippet>8836</a>
-<a href=#8837 id=8837 data-nosnippet>8837</a>            <span class="kw">let </span>is_task = stage == <span class="kw">crate</span>::ShaderStage::Task;
-<a href=#8838 id=8838 data-nosnippet>8838</a>            <span class="kw">let </span>vars = module.global_variables.iter().filter(|<span class="kw-2">&amp;</span>(handle, var)| {
-<a href=#8839 id=8839 data-nosnippet>8839</a>                <span class="kw">let </span>is_right_address_space = var.space == <span class="kw">crate</span>::AddressSpace::WorkGroup
-<a href=#8840 id=8840 data-nosnippet>8840</a>                    || (var.space == <span class="kw">crate</span>::AddressSpace::TaskPayload &amp;&amp; is_task);
-<a href=#8841 id=8841 data-nosnippet>8841</a>                !fun_info[handle].is_empty() &amp;&amp; is_right_address_space
-<a href=#8842 id=8842 data-nosnippet>8842</a>            });
-<a href=#8843 id=8843 data-nosnippet>8843</a>
-<a href=#8844 id=8844 data-nosnippet>8844</a>            <span class="kw">for </span>(handle, var) <span class="kw">in </span>vars {
-<a href=#8845 id=8845 data-nosnippet>8845</a>                access_stack.enter(Access::GlobalVariable(handle), |access_stack| {
-<a href=#8846 id=8846 data-nosnippet>8846</a>                    <span class="self">self</span>.write_workgroup_variable_initialization(
-<a href=#8847 id=8847 data-nosnippet>8847</a>                        module,
-<a href=#8848 id=8848 data-nosnippet>8848</a>                        module_info,
-<a href=#8849 id=8849 data-nosnippet>8849</a>                        var.ty,
-<a href=#8850 id=8850 data-nosnippet>8850</a>                        access_stack,
-<a href=#8851 id=8851 data-nosnippet>8851</a>                        level.next(),
-<a href=#8852 id=8852 data-nosnippet>8852</a>                    )
-<a href=#8853 id=8853 data-nosnippet>8853</a>                })<span class="question-mark">?</span>;
-<a href=#8854 id=8854 data-nosnippet>8854</a>            }
-<a href=#8855 id=8855 data-nosnippet>8855</a>
-<a href=#8856 id=8856 data-nosnippet>8856</a>            <span class="macro">writeln!</span>(<span class="self">self</span>.out, <span class="string">"{level}}}"</span>)<span class="question-mark">?</span>;
-<a href=#8857 id=8857 data-nosnippet>8857</a>            <span class="self">self</span>.write_barrier(<span class="kw">crate</span>::Barrier::WORK_GROUP, level)
-<a href=#8858 id=8858 data-nosnippet>8858</a>        }
-<a href=#8859 id=8859 data-nosnippet>8859</a>
-<a href=#8860 id=8860 data-nosnippet>8860</a>        <span class="kw">fn </span>write_workgroup_variable_initialization(
-<a href=#8861 id=8861 data-nosnippet>8861</a>            <span class="kw-2">&amp;mut </span><span class="self">self</span>,
-<a href=#8862 id=8862 data-nosnippet>8862</a>            module: <span class="kw-2">&amp;</span><span class="kw">crate</span>::Module,
-<a href=#8863 id=8863 data-nosnippet>8863</a>            module_info: <span class="kw-2">&amp;</span>valid::ModuleInfo,
-<a href=#8864 id=8864 data-nosnippet>8864</a>            ty: Handle&lt;<span class="kw">crate</span>::Type&gt;,
-<a href=#8865 id=8865 data-nosnippet>8865</a>            access_stack: <span class="kw-2">&amp;mut </span>AccessStack,
-<a href=#8866 id=8866 data-nosnippet>8866</a>            level: back::Level,
-<a href=#8867 id=8867 data-nosnippet>8867</a>        ) -&gt; BackendResult {
-<a href=#8868 id=8868 data-nosnippet>8868</a>            <span class="kw">if </span>module_info[ty].contains(valid::TypeFlags::CONSTRUCTIBLE) {
-<a href=#8869 id=8869 data-nosnippet>8869</a>                <span class="macro">write!</span>(<span class="self">self</span>.out, <span class="string">"{level}"</span>)<span class="question-mark">?</span>;
-<a href=#8870 id=8870 data-nosnippet>8870</a>                access_stack.write(<span class="kw-2">&amp;mut </span><span class="self">self</span>.out, <span class="kw-2">&amp;</span><span class="self">self</span>.names)<span class="question-mark">?</span>;
-<a href=#8871 id=8871 data-nosnippet>8871</a>                <span class="macro">writeln!</span>(<span class="self">self</span>.out, <span class="string">" = {{}};"</span>)<span class="question-mark">?</span>;
-<a href=#8872 id=8872 data-nosnippet>8872</a>            } <span class="kw">else </span>{
-<a href=#8873 id=8873 data-nosnippet>8873</a>                <span class="kw">match </span>module.types[ty].inner {
-<a href=#8874 id=8874 data-nosnippet>8874</a>                    <span class="kw">crate</span>::TypeInner::Atomic { .. } =&gt; {
-<a href=#8875 id=8875 data-nosnippet>8875</a>                        <span class="macro">write!</span>(
-<a href=#8876 id=8876 data-nosnippet>8876</a>                            <span class="self">self</span>.out,
-<a href=#8877 id=8877 data-nosnippet>8877</a>                            <span class="string">"{level}{NAMESPACE}::atomic_store_explicit({ATOMIC_REFERENCE}"
-<a href=#8878 id=8878 data-nosnippet>8878</a>                        </span>)<span class="question-mark">?</span>;
-<a href=#8879 id=8879 data-nosnippet>8879</a>                        access_stack.write(<span class="kw-2">&amp;mut </span><span class="self">self</span>.out, <span class="kw-2">&amp;</span><span class="self">self</span>.names)<span class="question-mark">?</span>;
-<a href=#8880 id=8880 data-nosnippet>8880</a>                        <span class="macro">writeln!</span>(<span class="self">self</span>.out, <span class="string">", 0, {NAMESPACE}::memory_order_relaxed);"</span>)<span class="question-mark">?</span>;
-<a href=#8881 id=8881 data-nosnippet>8881</a>                    }
-<a href=#8882 id=8882 data-nosnippet>8882</a>                    <span class="kw">crate</span>::TypeInner::Array { base, size, .. } =&gt; {
-<a href=#8883 id=8883 data-nosnippet>8883</a>                        <span class="kw">let </span>count = <span class="kw">match </span>size.resolve(module.to_ctx())<span class="question-mark">? </span>{
-<a href=#8884 id=8884 data-nosnippet>8884</a>                            proc::IndexableLength::Known(count) =&gt; count,
-<a href=#8885 id=8885 data-nosnippet>8885</a>                            proc::IndexableLength::Dynamic =&gt; <span class="macro">unreachable!</span>(),
-<a href=#8886 id=8886 data-nosnippet>8886</a>                        };
-<a href=#8887 id=8887 data-nosnippet>8887</a>
-<a href=#8888 id=8888 data-nosnippet>8888</a>                        access_stack.enter_array(|access_stack, array_depth| {
-<a href=#8889 id=8889 data-nosnippet>8889</a>                            <span class="macro">writeln!</span>(
-<a href=#8890 id=8890 data-nosnippet>8890</a>                                <span class="self">self</span>.out,
-<a href=#8891 id=8891 data-nosnippet>8891</a>                                <span class="string">"{level}for (int __i{array_depth} = 0; __i{array_depth} &lt; {count}; __i{array_depth}++) {{"
-<a href=#8892 id=8892 data-nosnippet>8892</a>                            </span>)<span class="question-mark">?</span>;
-<a href=#8893 id=8893 data-nosnippet>8893</a>                            <span class="self">self</span>.write_workgroup_variable_initialization(
-<a href=#8894 id=8894 data-nosnippet>8894</a>                                module,
-<a href=#8895 id=8895 data-nosnippet>8895</a>                                module_info,
-<a href=#8896 id=8896 data-nosnippet>8896</a>                                base,
-<a href=#8897 id=8897 data-nosnippet>8897</a>                                access_stack,
-<a href=#8898 id=8898 data-nosnippet>8898</a>                                level.next(),
-<a href=#8899 id=8899 data-nosnippet>8899</a>                            )<span class="question-mark">?</span>;
-<a href=#8900 id=8900 data-nosnippet>8900</a>                            <span class="macro">writeln!</span>(<span class="self">self</span>.out, <span class="string">"{level}}}"</span>)<span class="question-mark">?</span>;
-<a href=#8901 id=8901 data-nosnippet>8901</a>                            BackendResult::Ok(())
-<a href=#8902 id=8902 data-nosnippet>8902</a>                        })<span class="question-mark">?</span>;
-<a href=#8903 id=8903 data-nosnippet>8903</a>                    }
-<a href=#8904 id=8904 data-nosnippet>8904</a>                    <span class="kw">crate</span>::TypeInner::Struct { <span class="kw-2">ref </span>members, .. } =&gt; {
-<a href=#8905 id=8905 data-nosnippet>8905</a>                        <span class="kw">for </span>(index, member) <span class="kw">in </span>members.iter().enumerate() {
-<a href=#8906 id=8906 data-nosnippet>8906</a>                            access_stack.enter(
-<a href=#8907 id=8907 data-nosnippet>8907</a>                                Access::StructMember(ty, index <span class="kw">as </span>u32),
-<a href=#8908 id=8908 data-nosnippet>8908</a>                                |access_stack| {
-<a href=#8909 id=8909 data-nosnippet>8909</a>                                    <span class="self">self</span>.write_workgroup_variable_initialization(
-<a href=#8910 id=8910 data-nosnippet>8910</a>                                        module,
-<a href=#8911 id=8911 data-nosnippet>8911</a>                                        module_info,
-<a href=#8912 id=8912 data-nosnippet>8912</a>                                        member.ty,
-<a href=#8913 id=8913 data-nosnippet>8913</a>                                        access_stack,
-<a href=#8914 id=8914 data-nosnippet>8914</a>                                        level,
-<a href=#8915 id=8915 data-nosnippet>8915</a>                                    )
-<a href=#8916 id=8916 data-nosnippet>8916</a>                                },
-<a href=#8917 id=8917 data-nosnippet>8917</a>                            )<span class="question-mark">?</span>;
-<a href=#8918 id=8918 data-nosnippet>8918</a>                        }
-<a href=#8919 id=8919 data-nosnippet>8919</a>                    }
-<a href=#8920 id=8920 data-nosnippet>8920</a>                    <span class="kw">_ </span>=&gt; <span class="macro">unreachable!</span>(),
-<a href=#8921 id=8921 data-nosnippet>8921</a>                }
-<a href=#8922 id=8922 data-nosnippet>8922</a>            }
-<a href=#8923 id=8923 data-nosnippet>8923</a>
-<a href=#8924 id=8924 data-nosnippet>8924</a>            <span class="prelude-val">Ok</span>(())
-<a href=#8925 id=8925 data-nosnippet>8925</a>        }
-<a href=#8926 id=8926 data-nosnippet>8926</a>    }
-<a href=#8927 id=8927 data-nosnippet>8927</a>}
-<a href=#8928 id=8928 data-nosnippet>8928</a>
-<a href=#8929 id=8929 data-nosnippet>8929</a><span class="kw">impl </span><span class="kw">crate</span>::AtomicFunction {
-<a href=#8930 id=8930 data-nosnippet>8930</a>    <span class="kw">const fn </span>to_msl(<span class="self">self</span>) -&gt; <span class="kw-2">&amp;</span><span class="lifetime">'static </span>str {
-<a href=#8931 id=8931 data-nosnippet>8931</a>        <span class="kw">match </span><span class="self">self </span>{
-<a href=#8932 id=8932 data-nosnippet>8932</a>            <span class="self">Self</span>::Add =&gt; <span class="string">"fetch_add"</span>,
-<a href=#8933 id=8933 data-nosnippet>8933</a>            <span class="self">Self</span>::Subtract =&gt; <span class="string">"fetch_sub"</span>,
-<a href=#8934 id=8934 data-nosnippet>8934</a>            <span class="self">Self</span>::And =&gt; <span class="string">"fetch_and"</span>,
-<a href=#8935 id=8935 data-nosnippet>8935</a>            <span class="self">Self</span>::InclusiveOr =&gt; <span class="string">"fetch_or"</span>,
-<a href=#8936 id=8936 data-nosnippet>8936</a>            <span class="self">Self</span>::ExclusiveOr =&gt; <span class="string">"fetch_xor"</span>,
-<a href=#8937 id=8937 data-nosnippet>8937</a>            <span class="self">Self</span>::Min =&gt; <span class="string">"fetch_min"</span>,
-<a href=#8938 id=8938 data-nosnippet>8938</a>            <span class="self">Self</span>::Max =&gt; <span class="string">"fetch_max"</span>,
-<a href=#8939 id=8939 data-nosnippet>8939</a>            <span class="self">Self</span>::Exchange { compare: <span class="prelude-val">None </span>} =&gt; <span class="string">"exchange"</span>,
-<a href=#8940 id=8940 data-nosnippet>8940</a>            <span class="self">Self</span>::Exchange { compare: <span class="prelude-val">Some</span>(<span class="kw">_</span>) } =&gt; ATOMIC_COMP_EXCH_FUNCTION,
-<a href=#8941 id=8941 data-nosnippet>8941</a>        }
-<a href=#8942 id=8942 data-nosnippet>8942</a>    }
-<a href=#8943 id=8943 data-nosnippet>8943</a>
-<a href=#8944 id=8944 data-nosnippet>8944</a>    <span class="kw">fn </span>to_msl_64_bit(<span class="self">self</span>) -&gt; <span class="prelude-ty">Result</span>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'static </span>str, Error&gt; {
-<a href=#8945 id=8945 data-nosnippet>8945</a>        <span class="prelude-val">Ok</span>(<span class="kw">match </span><span class="self">self </span>{
-<a href=#8946 id=8946 data-nosnippet>8946</a>            <span class="self">Self</span>::Min =&gt; <span class="string">"min"</span>,
-<a href=#8947 id=8947 data-nosnippet>8947</a>            <span class="self">Self</span>::Max =&gt; <span class="string">"max"</span>,
-<a href=#8948 id=8948 data-nosnippet>8948</a>            <span class="kw">_ </span>=&gt; <span class="prelude-val">Err</span>(Error::FeatureNotImplemented(
-<a href=#8949 id=8949 data-nosnippet>8949</a>                <span class="string">"64-bit atomic operation other than min/max"</span>.to_string(),
-<a href=#8950 id=8950 data-nosnippet>8950</a>            ))<span class="question-mark">?</span>,
-<a href=#8951 id=8951 data-nosnippet>8951</a>        })
-<a href=#8952 id=8952 data-nosnippet>8952</a>    }
-<a href=#8953 id=8953 data-nosnippet>8953</a>}
+<a href=#8835 id=8835 data-nosnippet>8835</a>            <span class="kw">let </span>is_task = stage == <span class="kw">crate</span>::ShaderStage::Task;
+<a href=#8836 id=8836 data-nosnippet>8836</a>            <span class="kw">let </span>vars = module.global_variables.iter().filter(|<span class="kw-2">&amp;</span>(handle, var)| {
+<a href=#8837 id=8837 data-nosnippet>8837</a>                <span class="kw">let </span>is_right_address_space = var.space == <span class="kw">crate</span>::AddressSpace::WorkGroup
+<a href=#8838 id=8838 data-nosnippet>8838</a>                    || (var.space == <span class="kw">crate</span>::AddressSpace::TaskPayload &amp;&amp; is_task);
+<a href=#8839 id=8839 data-nosnippet>8839</a>                !fun_info[handle].is_empty() &amp;&amp; is_right_address_space
+<a href=#8840 id=8840 data-nosnippet>8840</a>            });
+<a href=#8841 id=8841 data-nosnippet>8841</a>
+<a href=#8842 id=8842 data-nosnippet>8842</a>            <span class="kw">for </span>(handle, var) <span class="kw">in </span>vars {
+<a href=#8843 id=8843 data-nosnippet>8843</a>                access_stack.enter(Access::GlobalVariable(handle), |access_stack| {
+<a href=#8844 id=8844 data-nosnippet>8844</a>                    <span class="self">self</span>.write_workgroup_variable_initialization(
+<a href=#8845 id=8845 data-nosnippet>8845</a>                        module,
+<a href=#8846 id=8846 data-nosnippet>8846</a>                        module_info,
+<a href=#8847 id=8847 data-nosnippet>8847</a>                        var.ty,
+<a href=#8848 id=8848 data-nosnippet>8848</a>                        access_stack,
+<a href=#8849 id=8849 data-nosnippet>8849</a>                        level.next(),
+<a href=#8850 id=8850 data-nosnippet>8850</a>                    )
+<a href=#8851 id=8851 data-nosnippet>8851</a>                })<span class="question-mark">?</span>;
+<a href=#8852 id=8852 data-nosnippet>8852</a>            }
+<a href=#8853 id=8853 data-nosnippet>8853</a>
+<a href=#8854 id=8854 data-nosnippet>8854</a>            <span class="macro">writeln!</span>(<span class="self">self</span>.out, <span class="string">"{level}}}"</span>)<span class="question-mark">?</span>;
+<a href=#8855 id=8855 data-nosnippet>8855</a>            <span class="self">self</span>.write_barrier(<span class="kw">crate</span>::Barrier::WORK_GROUP, level)
+<a href=#8856 id=8856 data-nosnippet>8856</a>        }
+<a href=#8857 id=8857 data-nosnippet>8857</a>
+<a href=#8858 id=8858 data-nosnippet>8858</a>        <span class="kw">fn </span>write_workgroup_variable_initialization(
+<a href=#8859 id=8859 data-nosnippet>8859</a>            <span class="kw-2">&amp;mut </span><span class="self">self</span>,
+<a href=#8860 id=8860 data-nosnippet>8860</a>            module: <span class="kw-2">&amp;</span><span class="kw">crate</span>::Module,
+<a href=#8861 id=8861 data-nosnippet>8861</a>            module_info: <span class="kw-2">&amp;</span>valid::ModuleInfo,
+<a href=#8862 id=8862 data-nosnippet>8862</a>            ty: Handle&lt;<span class="kw">crate</span>::Type&gt;,
+<a href=#8863 id=8863 data-nosnippet>8863</a>            access_stack: <span class="kw-2">&amp;mut </span>AccessStack,
+<a href=#8864 id=8864 data-nosnippet>8864</a>            level: back::Level,
+<a href=#8865 id=8865 data-nosnippet>8865</a>        ) -&gt; BackendResult {
+<a href=#8866 id=8866 data-nosnippet>8866</a>            <span class="kw">if </span>module_info[ty].contains(valid::TypeFlags::CONSTRUCTIBLE) {
+<a href=#8867 id=8867 data-nosnippet>8867</a>                <span class="macro">write!</span>(<span class="self">self</span>.out, <span class="string">"{level}"</span>)<span class="question-mark">?</span>;
+<a href=#8868 id=8868 data-nosnippet>8868</a>                access_stack.write(<span class="kw-2">&amp;mut </span><span class="self">self</span>.out, <span class="kw-2">&amp;</span><span class="self">self</span>.names)<span class="question-mark">?</span>;
+<a href=#8869 id=8869 data-nosnippet>8869</a>                <span class="macro">writeln!</span>(<span class="self">self</span>.out, <span class="string">" = {{}};"</span>)<span class="question-mark">?</span>;
+<a href=#8870 id=8870 data-nosnippet>8870</a>            } <span class="kw">else </span>{
+<a href=#8871 id=8871 data-nosnippet>8871</a>                <span class="kw">match </span>module.types[ty].inner {
+<a href=#8872 id=8872 data-nosnippet>8872</a>                    <span class="kw">crate</span>::TypeInner::Atomic { .. } =&gt; {
+<a href=#8873 id=8873 data-nosnippet>8873</a>                        <span class="macro">write!</span>(
+<a href=#8874 id=8874 data-nosnippet>8874</a>                            <span class="self">self</span>.out,
+<a href=#8875 id=8875 data-nosnippet>8875</a>                            <span class="string">"{level}{NAMESPACE}::atomic_store_explicit({ATOMIC_REFERENCE}"
+<a href=#8876 id=8876 data-nosnippet>8876</a>                        </span>)<span class="question-mark">?</span>;
+<a href=#8877 id=8877 data-nosnippet>8877</a>                        access_stack.write(<span class="kw-2">&amp;mut </span><span class="self">self</span>.out, <span class="kw-2">&amp;</span><span class="self">self</span>.names)<span class="question-mark">?</span>;
+<a href=#8878 id=8878 data-nosnippet>8878</a>                        <span class="macro">writeln!</span>(<span class="self">self</span>.out, <span class="string">", 0, {NAMESPACE}::memory_order_relaxed);"</span>)<span class="question-mark">?</span>;
+<a href=#8879 id=8879 data-nosnippet>8879</a>                    }
+<a href=#8880 id=8880 data-nosnippet>8880</a>                    <span class="kw">crate</span>::TypeInner::Array { base, size, .. } =&gt; {
+<a href=#8881 id=8881 data-nosnippet>8881</a>                        <span class="kw">let </span>count = <span class="kw">match </span>size.resolve(module.to_ctx())<span class="question-mark">? </span>{
+<a href=#8882 id=8882 data-nosnippet>8882</a>                            proc::IndexableLength::Known(count) =&gt; count,
+<a href=#8883 id=8883 data-nosnippet>8883</a>                            proc::IndexableLength::Dynamic =&gt; <span class="macro">unreachable!</span>(),
+<a href=#8884 id=8884 data-nosnippet>8884</a>                        };
+<a href=#8885 id=8885 data-nosnippet>8885</a>
+<a href=#8886 id=8886 data-nosnippet>8886</a>                        access_stack.enter_array(|access_stack, array_depth| {
+<a href=#8887 id=8887 data-nosnippet>8887</a>                            <span class="macro">writeln!</span>(
+<a href=#8888 id=8888 data-nosnippet>8888</a>                                <span class="self">self</span>.out,
+<a href=#8889 id=8889 data-nosnippet>8889</a>                                <span class="string">"{level}for (int __i{array_depth} = 0; __i{array_depth} &lt; {count}; __i{array_depth}++) {{"
+<a href=#8890 id=8890 data-nosnippet>8890</a>                            </span>)<span class="question-mark">?</span>;
+<a href=#8891 id=8891 data-nosnippet>8891</a>                            <span class="self">self</span>.write_workgroup_variable_initialization(
+<a href=#8892 id=8892 data-nosnippet>8892</a>                                module,
+<a href=#8893 id=8893 data-nosnippet>8893</a>                                module_info,
+<a href=#8894 id=8894 data-nosnippet>8894</a>                                base,
+<a href=#8895 id=8895 data-nosnippet>8895</a>                                access_stack,
+<a href=#8896 id=8896 data-nosnippet>8896</a>                                level.next(),
+<a href=#8897 id=8897 data-nosnippet>8897</a>                            )<span class="question-mark">?</span>;
+<a href=#8898 id=8898 data-nosnippet>8898</a>                            <span class="macro">writeln!</span>(<span class="self">self</span>.out, <span class="string">"{level}}}"</span>)<span class="question-mark">?</span>;
+<a href=#8899 id=8899 data-nosnippet>8899</a>                            BackendResult::Ok(())
+<a href=#8900 id=8900 data-nosnippet>8900</a>                        })<span class="question-mark">?</span>;
+<a href=#8901 id=8901 data-nosnippet>8901</a>                    }
+<a href=#8902 id=8902 data-nosnippet>8902</a>                    <span class="kw">crate</span>::TypeInner::Struct { <span class="kw-2">ref </span>members, .. } =&gt; {
+<a href=#8903 id=8903 data-nosnippet>8903</a>                        <span class="kw">for </span>(index, member) <span class="kw">in </span>members.iter().enumerate() {
+<a href=#8904 id=8904 data-nosnippet>8904</a>                            access_stack.enter(
+<a href=#8905 id=8905 data-nosnippet>8905</a>                                Access::StructMember(ty, index <span class="kw">as </span>u32),
+<a href=#8906 id=8906 data-nosnippet>8906</a>                                |access_stack| {
+<a href=#8907 id=8907 data-nosnippet>8907</a>                                    <span class="self">self</span>.write_workgroup_variable_initialization(
+<a href=#8908 id=8908 data-nosnippet>8908</a>                                        module,
+<a href=#8909 id=8909 data-nosnippet>8909</a>                                        module_info,
+<a href=#8910 id=8910 data-nosnippet>8910</a>                                        member.ty,
+<a href=#8911 id=8911 data-nosnippet>8911</a>                                        access_stack,
+<a href=#8912 id=8912 data-nosnippet>8912</a>                                        level,
+<a href=#8913 id=8913 data-nosnippet>8913</a>                                    )
+<a href=#8914 id=8914 data-nosnippet>8914</a>                                },
+<a href=#8915 id=8915 data-nosnippet>8915</a>                            )<span class="question-mark">?</span>;
+<a href=#8916 id=8916 data-nosnippet>8916</a>                        }
+<a href=#8917 id=8917 data-nosnippet>8917</a>                    }
+<a href=#8918 id=8918 data-nosnippet>8918</a>                    <span class="kw">_ </span>=&gt; <span class="macro">unreachable!</span>(),
+<a href=#8919 id=8919 data-nosnippet>8919</a>                }
+<a href=#8920 id=8920 data-nosnippet>8920</a>            }
+<a href=#8921 id=8921 data-nosnippet>8921</a>
+<a href=#8922 id=8922 data-nosnippet>8922</a>            <span class="prelude-val">Ok</span>(())
+<a href=#8923 id=8923 data-nosnippet>8923</a>        }
+<a href=#8924 id=8924 data-nosnippet>8924</a>    }
+<a href=#8925 id=8925 data-nosnippet>8925</a>}
+<a href=#8926 id=8926 data-nosnippet>8926</a>
+<a href=#8927 id=8927 data-nosnippet>8927</a><span class="kw">impl </span><span class="kw">crate</span>::AtomicFunction {
+<a href=#8928 id=8928 data-nosnippet>8928</a>    <span class="kw">const fn </span>to_msl(<span class="self">self</span>) -&gt; <span class="kw-2">&amp;</span><span class="lifetime">'static </span>str {
+<a href=#8929 id=8929 data-nosnippet>8929</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#8930 id=8930 data-nosnippet>8930</a>            <span class="self">Self</span>::Add =&gt; <span class="string">"fetch_add"</span>,
+<a href=#8931 id=8931 data-nosnippet>8931</a>            <span class="self">Self</span>::Subtract =&gt; <span class="string">"fetch_sub"</span>,
+<a href=#8932 id=8932 data-nosnippet>8932</a>            <span class="self">Self</span>::And =&gt; <span class="string">"fetch_and"</span>,
+<a href=#8933 id=8933 data-nosnippet>8933</a>            <span class="self">Self</span>::InclusiveOr =&gt; <span class="string">"fetch_or"</span>,
+<a href=#8934 id=8934 data-nosnippet>8934</a>            <span class="self">Self</span>::ExclusiveOr =&gt; <span class="string">"fetch_xor"</span>,
+<a href=#8935 id=8935 data-nosnippet>8935</a>            <span class="self">Self</span>::Min =&gt; <span class="string">"fetch_min"</span>,
+<a href=#8936 id=8936 data-nosnippet>8936</a>            <span class="self">Self</span>::Max =&gt; <span class="string">"fetch_max"</span>,
+<a href=#8937 id=8937 data-nosnippet>8937</a>            <span class="self">Self</span>::Exchange { compare: <span class="prelude-val">None </span>} =&gt; <span class="string">"exchange"</span>,
+<a href=#8938 id=8938 data-nosnippet>8938</a>            <span class="self">Self</span>::Exchange { compare: <span class="prelude-val">Some</span>(<span class="kw">_</span>) } =&gt; ATOMIC_COMP_EXCH_FUNCTION,
+<a href=#8939 id=8939 data-nosnippet>8939</a>        }
+<a href=#8940 id=8940 data-nosnippet>8940</a>    }
+<a href=#8941 id=8941 data-nosnippet>8941</a>
+<a href=#8942 id=8942 data-nosnippet>8942</a>    <span class="kw">fn </span>to_msl_64_bit(<span class="self">self</span>) -&gt; <span class="prelude-ty">Result</span>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'static </span>str, Error&gt; {
+<a href=#8943 id=8943 data-nosnippet>8943</a>        <span class="prelude-val">Ok</span>(<span class="kw">match </span><span class="self">self </span>{
+<a href=#8944 id=8944 data-nosnippet>8944</a>            <span class="self">Self</span>::Min =&gt; <span class="string">"min"</span>,
+<a href=#8945 id=8945 data-nosnippet>8945</a>            <span class="self">Self</span>::Max =&gt; <span class="string">"max"</span>,
+<a href=#8946 id=8946 data-nosnippet>8946</a>            <span class="kw">_ </span>=&gt; <span class="prelude-val">Err</span>(Error::FeatureNotImplemented(
+<a href=#8947 id=8947 data-nosnippet>8947</a>                <span class="string">"64-bit atomic operation other than min/max"</span>.to_string(),
+<a href=#8948 id=8948 data-nosnippet>8948</a>            ))<span class="question-mark">?</span>,
+<a href=#8949 id=8949 data-nosnippet>8949</a>        })
+<a href=#8950 id=8950 data-nosnippet>8950</a>    }
+<a href=#8951 id=8951 data-nosnippet>8951</a>}
 </code></pre></div></section></main></body></html>
