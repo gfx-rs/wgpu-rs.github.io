@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"struct":["Writer"]};
+window.SIDEBAR_ITEMS = {"struct":["ModuleWriter","Writer"]};
