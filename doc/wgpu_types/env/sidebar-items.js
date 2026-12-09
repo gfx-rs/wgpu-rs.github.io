@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["var"]};
+window.SIDEBAR_ITEMS = {"fn":["is_set","var"]};
