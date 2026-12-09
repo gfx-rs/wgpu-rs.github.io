@@ -827,148 +827,152 @@
 <a href=#827 id=827 data-nosnippet>827</a>                <span class="kw">let </span>ty = <span class="kw">if </span>committed { <span class="string">"Committed" </span>} <span class="kw">else </span>{ <span class="string">"Candidate" </span>};
 <a href=#828 id=828 data-nosnippet>828</a>                (<span class="macro">format!</span>(<span class="string">"rayQueryGet{ty}Intersection"</span>).into(), <span class="number">4</span>)
 <a href=#829 id=829 data-nosnippet>829</a>            }
-<a href=#830 id=830 data-nosnippet>830</a>            E::SubgroupBallotResult =&gt; (<span class="string">"SubgroupBallotResult"</span>.into(), <span class="number">4</span>),
-<a href=#831 id=831 data-nosnippet>831</a>            E::SubgroupOperationResult { .. } =&gt; (<span class="string">"SubgroupOperationResult"</span>.into(), <span class="number">4</span>),
-<a href=#832 id=832 data-nosnippet>832</a>            E::RayQueryVertexPositions { query, committed } =&gt; {
-<a href=#833 id=833 data-nosnippet>833</a>                edges.insert(<span class="string">""</span>, query);
-<a href=#834 id=834 data-nosnippet>834</a>                <span class="kw">let </span>ty = <span class="kw">if </span>committed { <span class="string">"Committed" </span>} <span class="kw">else </span>{ <span class="string">"Candidate" </span>};
-<a href=#835 id=835 data-nosnippet>835</a>                (<span class="macro">format!</span>(<span class="string">"get{ty}HitVertexPositions"</span>).into(), <span class="number">4</span>)
-<a href=#836 id=836 data-nosnippet>836</a>            }
-<a href=#837 id=837 data-nosnippet>837</a>            E::HitObjectQuery { hit_object, query } =&gt; {
-<a href=#838 id=838 data-nosnippet>838</a>                edges.insert(<span class="string">""</span>, hit_object);
-<a href=#839 id=839 data-nosnippet>839</a>                <span class="kw">let </span>name = <span class="kw">match </span>query {
-<a href=#840 id=840 data-nosnippet>840</a>                    <span class="kw">crate</span>::HitObjectQuery::IsEmpty =&gt; <span class="string">"hitObjectIsEmpty"</span>,
-<a href=#841 id=841 data-nosnippet>841</a>                    <span class="kw">crate</span>::HitObjectQuery::IsHit =&gt; <span class="string">"hitObjectIsHit"</span>,
-<a href=#842 id=842 data-nosnippet>842</a>                    <span class="kw">crate</span>::HitObjectQuery::IsMiss =&gt; <span class="string">"hitObjectIsMiss"</span>,
-<a href=#843 id=843 data-nosnippet>843</a>                    <span class="kw">crate</span>::HitObjectQuery::Intersection =&gt; <span class="string">"hitObjectGetIntersection"</span>,
-<a href=#844 id=844 data-nosnippet>844</a>                };
-<a href=#845 id=845 data-nosnippet>845</a>                (name.into(), <span class="number">4</span>)
-<a href=#846 id=846 data-nosnippet>846</a>            }
-<a href=#847 id=847 data-nosnippet>847</a>            E::CooperativeLoad { <span class="kw-2">ref </span>data, .. } =&gt; {
-<a href=#848 id=848 data-nosnippet>848</a>                edges.insert(<span class="string">"pointer"</span>, data.pointer);
-<a href=#849 id=849 data-nosnippet>849</a>                edges.insert(<span class="string">"stride"</span>, data.stride);
-<a href=#850 id=850 data-nosnippet>850</a>                <span class="kw">let </span>suffix = <span class="kw">if </span>data.row_major { <span class="string">"T " </span>} <span class="kw">else </span>{ <span class="string">"" </span>};
-<a href=#851 id=851 data-nosnippet>851</a>                (<span class="macro">format!</span>(<span class="string">"coopLoad{suffix}"</span>).into(), <span class="number">4</span>)
-<a href=#852 id=852 data-nosnippet>852</a>            }
-<a href=#853 id=853 data-nosnippet>853</a>            E::CooperativeMultiplyAdd { a, b, c } =&gt; {
-<a href=#854 id=854 data-nosnippet>854</a>                edges.insert(<span class="string">"a"</span>, a);
-<a href=#855 id=855 data-nosnippet>855</a>                edges.insert(<span class="string">"b"</span>, b);
-<a href=#856 id=856 data-nosnippet>856</a>                edges.insert(<span class="string">"c"</span>, c);
-<a href=#857 id=857 data-nosnippet>857</a>                (<span class="string">"cooperativeMultiplyAdd"</span>.into(), <span class="number">4</span>)
-<a href=#858 id=858 data-nosnippet>858</a>            }
-<a href=#859 id=859 data-nosnippet>859</a>        };
-<a href=#860 id=860 data-nosnippet>860</a>
-<a href=#861 id=861 data-nosnippet>861</a>        <span class="comment">// give uniform expressions an outline
-<a href=#862 id=862 data-nosnippet>862</a>        </span><span class="kw">let </span>color_attr = <span class="kw">match </span>info {
-<a href=#863 id=863 data-nosnippet>863</a>            <span class="prelude-val">Some</span>(info) <span class="kw">if </span>info[handle].uniformity.non_uniform_result.is_none() =&gt; <span class="string">"fillcolor"</span>,
-<a href=#864 id=864 data-nosnippet>864</a>            <span class="kw">_ </span>=&gt; <span class="string">"color"</span>,
-<a href=#865 id=865 data-nosnippet>865</a>        };
-<a href=#866 id=866 data-nosnippet>866</a>        <span class="macro">writeln!</span>(
-<a href=#867 id=867 data-nosnippet>867</a>            output,
-<a href=#868 id=868 data-nosnippet>868</a>            <span class="string">"\t\t{}_{} [ {}=\"{}\" label=\"{:?} {}\" ]"</span>,
-<a href=#869 id=869 data-nosnippet>869</a>            prefix,
-<a href=#870 id=870 data-nosnippet>870</a>            Prefixed(handle),
-<a href=#871 id=871 data-nosnippet>871</a>            color_attr,
-<a href=#872 id=872 data-nosnippet>872</a>            COLORS[color_id],
-<a href=#873 id=873 data-nosnippet>873</a>            handle,
-<a href=#874 id=874 data-nosnippet>874</a>            label,
-<a href=#875 id=875 data-nosnippet>875</a>        )<span class="question-mark">?</span>;
-<a href=#876 id=876 data-nosnippet>876</a>
-<a href=#877 id=877 data-nosnippet>877</a>        <span class="kw">for </span>(key, edge) <span class="kw">in </span>edges.drain() {
-<a href=#878 id=878 data-nosnippet>878</a>            <span class="macro">writeln!</span>(
-<a href=#879 id=879 data-nosnippet>879</a>                output,
-<a href=#880 id=880 data-nosnippet>880</a>                <span class="string">"\t\t{}_{} -&gt; {}_{} [ label=\"{}\" ]"</span>,
-<a href=#881 id=881 data-nosnippet>881</a>                prefix,
-<a href=#882 id=882 data-nosnippet>882</a>                Prefixed(edge),
-<a href=#883 id=883 data-nosnippet>883</a>                prefix,
-<a href=#884 id=884 data-nosnippet>884</a>                Prefixed(handle),
-<a href=#885 id=885 data-nosnippet>885</a>                key,
-<a href=#886 id=886 data-nosnippet>886</a>            )<span class="question-mark">?</span>;
-<a href=#887 id=887 data-nosnippet>887</a>        }
-<a href=#888 id=888 data-nosnippet>888</a>        <span class="kw">match </span>payload.take() {
-<a href=#889 id=889 data-nosnippet>889</a>            <span class="prelude-val">Some</span>(Payload::Arguments(list)) =&gt; {
-<a href=#890 id=890 data-nosnippet>890</a>                <span class="macro">write!</span>(output, <span class="string">"\t\t{{"</span>)<span class="question-mark">?</span>;
-<a href=#891 id=891 data-nosnippet>891</a>                <span class="kw">for </span><span class="kw-2">&amp;</span>comp <span class="kw">in </span>list {
-<a href=#892 id=892 data-nosnippet>892</a>                    <span class="macro">write!</span>(output, <span class="string">" {}_{}"</span>, prefix, Prefixed(comp))<span class="question-mark">?</span>;
-<a href=#893 id=893 data-nosnippet>893</a>                }
-<a href=#894 id=894 data-nosnippet>894</a>                <span class="macro">writeln!</span>(output, <span class="string">" }} -&gt; {}_{}"</span>, prefix, Prefixed(handle))<span class="question-mark">?</span>;
-<a href=#895 id=895 data-nosnippet>895</a>            }
-<a href=#896 id=896 data-nosnippet>896</a>            <span class="prelude-val">Some</span>(Payload::Local(h)) =&gt; {
-<a href=#897 id=897 data-nosnippet>897</a>                <span class="macro">writeln!</span>(
-<a href=#898 id=898 data-nosnippet>898</a>                    output,
-<a href=#899 id=899 data-nosnippet>899</a>                    <span class="string">"\t\t{}_{} -&gt; {}_{}"</span>,
-<a href=#900 id=900 data-nosnippet>900</a>                    prefix,
-<a href=#901 id=901 data-nosnippet>901</a>                    Prefixed(h),
-<a href=#902 id=902 data-nosnippet>902</a>                    prefix,
-<a href=#903 id=903 data-nosnippet>903</a>                    Prefixed(handle),
-<a href=#904 id=904 data-nosnippet>904</a>                )<span class="question-mark">?</span>;
-<a href=#905 id=905 data-nosnippet>905</a>            }
-<a href=#906 id=906 data-nosnippet>906</a>            <span class="prelude-val">Some</span>(Payload::Global(h)) =&gt; {
-<a href=#907 id=907 data-nosnippet>907</a>                <span class="macro">writeln!</span>(
-<a href=#908 id=908 data-nosnippet>908</a>                    output,
-<a href=#909 id=909 data-nosnippet>909</a>                    <span class="string">"\t\t{} -&gt; {}_{} [fillcolor=gray]"</span>,
-<a href=#910 id=910 data-nosnippet>910</a>                    Prefixed(h),
-<a href=#911 id=911 data-nosnippet>911</a>                    prefix,
-<a href=#912 id=912 data-nosnippet>912</a>                    Prefixed(handle),
-<a href=#913 id=913 data-nosnippet>913</a>                )<span class="question-mark">?</span>;
-<a href=#914 id=914 data-nosnippet>914</a>            }
-<a href=#915 id=915 data-nosnippet>915</a>            <span class="prelude-val">None </span>=&gt; {}
-<a href=#916 id=916 data-nosnippet>916</a>        }
-<a href=#917 id=917 data-nosnippet>917</a>    }
-<a href=#918 id=918 data-nosnippet>918</a>
-<a href=#919 id=919 data-nosnippet>919</a>    <span class="prelude-val">Ok</span>(())
-<a href=#920 id=920 data-nosnippet>920</a>}
-<a href=#921 id=921 data-nosnippet>921</a>
-<a href=#922 id=922 data-nosnippet>922</a><span class="doccomment">/// Write shader module to a [`String`].
-<a href=#923 id=923 data-nosnippet>923</a></span><span class="kw">pub fn </span>write(
-<a href=#924 id=924 data-nosnippet>924</a>    module: <span class="kw-2">&amp;</span><span class="kw">crate</span>::Module,
-<a href=#925 id=925 data-nosnippet>925</a>    mod_info: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>ModuleInfo&gt;,
-<a href=#926 id=926 data-nosnippet>926</a>    options: Options,
-<a href=#927 id=927 data-nosnippet>927</a>) -&gt; <span class="prelude-ty">Result</span>&lt;String, FmtError&gt; {
-<a href=#928 id=928 data-nosnippet>928</a>    <span class="kw">use </span>core::fmt::Write <span class="kw">as _</span>;
-<a href=#929 id=929 data-nosnippet>929</a>
-<a href=#930 id=930 data-nosnippet>930</a>    <span class="kw">let </span><span class="kw-2">mut </span>output = String::new();
-<a href=#931 id=931 data-nosnippet>931</a>    output += <span class="string">"digraph Module {\n"</span>;
-<a href=#932 id=932 data-nosnippet>932</a>
-<a href=#933 id=933 data-nosnippet>933</a>    <span class="kw">if </span>!options.cfg_only {
-<a href=#934 id=934 data-nosnippet>934</a>        <span class="macro">writeln!</span>(output, <span class="string">"\tsubgraph cluster_globals {{"</span>)<span class="question-mark">?</span>;
-<a href=#935 id=935 data-nosnippet>935</a>        <span class="macro">writeln!</span>(output, <span class="string">"\t\tlabel=\"Globals\""</span>)<span class="question-mark">?</span>;
-<a href=#936 id=936 data-nosnippet>936</a>        <span class="kw">for </span>(handle, var) <span class="kw">in </span>module.global_variables.iter() {
-<a href=#937 id=937 data-nosnippet>937</a>            <span class="macro">writeln!</span>(
-<a href=#938 id=938 data-nosnippet>938</a>                output,
-<a href=#939 id=939 data-nosnippet>939</a>                <span class="string">"\t\t{} [ shape=hexagon label=\"{:?} {:?}/'{}'\" ]"</span>,
-<a href=#940 id=940 data-nosnippet>940</a>                Prefixed(handle),
-<a href=#941 id=941 data-nosnippet>941</a>                handle,
-<a href=#942 id=942 data-nosnippet>942</a>                var.space,
-<a href=#943 id=943 data-nosnippet>943</a>                name(<span class="kw-2">&amp;</span>var.name),
-<a href=#944 id=944 data-nosnippet>944</a>            )<span class="question-mark">?</span>;
-<a href=#945 id=945 data-nosnippet>945</a>        }
-<a href=#946 id=946 data-nosnippet>946</a>        <span class="macro">writeln!</span>(output, <span class="string">"\t}}"</span>)<span class="question-mark">?</span>;
-<a href=#947 id=947 data-nosnippet>947</a>    }
-<a href=#948 id=948 data-nosnippet>948</a>
-<a href=#949 id=949 data-nosnippet>949</a>    <span class="kw">for </span>(handle, fun) <span class="kw">in </span>module.functions.iter() {
-<a href=#950 id=950 data-nosnippet>950</a>        <span class="kw">let </span>prefix = Prefixed(handle).to_string();
-<a href=#951 id=951 data-nosnippet>951</a>        <span class="macro">writeln!</span>(output, <span class="string">"\tsubgraph cluster_{prefix} {{"</span>)<span class="question-mark">?</span>;
-<a href=#952 id=952 data-nosnippet>952</a>        <span class="macro">writeln!</span>(
-<a href=#953 id=953 data-nosnippet>953</a>            output,
-<a href=#954 id=954 data-nosnippet>954</a>            <span class="string">"\t\tlabel=\"Function{:?}/'{}'\""</span>,
-<a href=#955 id=955 data-nosnippet>955</a>            handle,
-<a href=#956 id=956 data-nosnippet>956</a>            name(<span class="kw-2">&amp;</span>fun.name)
-<a href=#957 id=957 data-nosnippet>957</a>        )<span class="question-mark">?</span>;
-<a href=#958 id=958 data-nosnippet>958</a>        <span class="kw">let </span>info = mod_info.map(|a| <span class="kw-2">&amp;</span>a[handle]);
-<a href=#959 id=959 data-nosnippet>959</a>        write_fun(<span class="kw-2">&amp;mut </span>output, prefix, fun, info, <span class="kw-2">&amp;</span>options)<span class="question-mark">?</span>;
-<a href=#960 id=960 data-nosnippet>960</a>        <span class="macro">writeln!</span>(output, <span class="string">"\t}}"</span>)<span class="question-mark">?</span>;
-<a href=#961 id=961 data-nosnippet>961</a>    }
-<a href=#962 id=962 data-nosnippet>962</a>    <span class="kw">for </span>(ep_index, ep) <span class="kw">in </span>module.entry_points.iter().enumerate() {
-<a href=#963 id=963 data-nosnippet>963</a>        <span class="kw">let </span>prefix = <span class="macro">format!</span>(<span class="string">"ep{ep_index}"</span>);
-<a href=#964 id=964 data-nosnippet>964</a>        <span class="macro">writeln!</span>(output, <span class="string">"\tsubgraph cluster_{prefix} {{"</span>)<span class="question-mark">?</span>;
-<a href=#965 id=965 data-nosnippet>965</a>        <span class="macro">writeln!</span>(output, <span class="string">"\t\tlabel=\"{:?}/'{}'\""</span>, ep.stage, ep.name)<span class="question-mark">?</span>;
-<a href=#966 id=966 data-nosnippet>966</a>        <span class="kw">let </span>info = mod_info.map(|a| a.get_entry_point(ep_index));
-<a href=#967 id=967 data-nosnippet>967</a>        write_fun(<span class="kw-2">&amp;mut </span>output, prefix, <span class="kw-2">&amp;</span>ep.function, info, <span class="kw-2">&amp;</span>options)<span class="question-mark">?</span>;
-<a href=#968 id=968 data-nosnippet>968</a>        <span class="macro">writeln!</span>(output, <span class="string">"\t}}"</span>)<span class="question-mark">?</span>;
-<a href=#969 id=969 data-nosnippet>969</a>    }
-<a href=#970 id=970 data-nosnippet>970</a>
-<a href=#971 id=971 data-nosnippet>971</a>    output += <span class="string">"}\n"</span>;
-<a href=#972 id=972 data-nosnippet>972</a>    <span class="prelude-val">Ok</span>(output)
-<a href=#973 id=973 data-nosnippet>973</a>}
+<a href=#830 id=830 data-nosnippet>830</a>            E::RayQueryGetCurrentTMax { query } =&gt; {
+<a href=#831 id=831 data-nosnippet>831</a>                edges.insert(<span class="string">""</span>, query);
+<a href=#832 id=832 data-nosnippet>832</a>                (<span class="string">"rayQueryGetCurrentTMax"</span>.into(), <span class="number">4</span>)
+<a href=#833 id=833 data-nosnippet>833</a>            }
+<a href=#834 id=834 data-nosnippet>834</a>            E::SubgroupBallotResult =&gt; (<span class="string">"SubgroupBallotResult"</span>.into(), <span class="number">4</span>),
+<a href=#835 id=835 data-nosnippet>835</a>            E::SubgroupOperationResult { .. } =&gt; (<span class="string">"SubgroupOperationResult"</span>.into(), <span class="number">4</span>),
+<a href=#836 id=836 data-nosnippet>836</a>            E::RayQueryVertexPositions { query, committed } =&gt; {
+<a href=#837 id=837 data-nosnippet>837</a>                edges.insert(<span class="string">""</span>, query);
+<a href=#838 id=838 data-nosnippet>838</a>                <span class="kw">let </span>ty = <span class="kw">if </span>committed { <span class="string">"Committed" </span>} <span class="kw">else </span>{ <span class="string">"Candidate" </span>};
+<a href=#839 id=839 data-nosnippet>839</a>                (<span class="macro">format!</span>(<span class="string">"get{ty}HitVertexPositions"</span>).into(), <span class="number">4</span>)
+<a href=#840 id=840 data-nosnippet>840</a>            }
+<a href=#841 id=841 data-nosnippet>841</a>            E::HitObjectQuery { hit_object, query } =&gt; {
+<a href=#842 id=842 data-nosnippet>842</a>                edges.insert(<span class="string">""</span>, hit_object);
+<a href=#843 id=843 data-nosnippet>843</a>                <span class="kw">let </span>name = <span class="kw">match </span>query {
+<a href=#844 id=844 data-nosnippet>844</a>                    <span class="kw">crate</span>::HitObjectQuery::IsEmpty =&gt; <span class="string">"hitObjectIsEmpty"</span>,
+<a href=#845 id=845 data-nosnippet>845</a>                    <span class="kw">crate</span>::HitObjectQuery::IsHit =&gt; <span class="string">"hitObjectIsHit"</span>,
+<a href=#846 id=846 data-nosnippet>846</a>                    <span class="kw">crate</span>::HitObjectQuery::IsMiss =&gt; <span class="string">"hitObjectIsMiss"</span>,
+<a href=#847 id=847 data-nosnippet>847</a>                    <span class="kw">crate</span>::HitObjectQuery::Intersection =&gt; <span class="string">"hitObjectGetIntersection"</span>,
+<a href=#848 id=848 data-nosnippet>848</a>                };
+<a href=#849 id=849 data-nosnippet>849</a>                (name.into(), <span class="number">4</span>)
+<a href=#850 id=850 data-nosnippet>850</a>            }
+<a href=#851 id=851 data-nosnippet>851</a>            E::CooperativeLoad { <span class="kw-2">ref </span>data, .. } =&gt; {
+<a href=#852 id=852 data-nosnippet>852</a>                edges.insert(<span class="string">"pointer"</span>, data.pointer);
+<a href=#853 id=853 data-nosnippet>853</a>                edges.insert(<span class="string">"stride"</span>, data.stride);
+<a href=#854 id=854 data-nosnippet>854</a>                <span class="kw">let </span>suffix = <span class="kw">if </span>data.row_major { <span class="string">"T " </span>} <span class="kw">else </span>{ <span class="string">"" </span>};
+<a href=#855 id=855 data-nosnippet>855</a>                (<span class="macro">format!</span>(<span class="string">"coopLoad{suffix}"</span>).into(), <span class="number">4</span>)
+<a href=#856 id=856 data-nosnippet>856</a>            }
+<a href=#857 id=857 data-nosnippet>857</a>            E::CooperativeMultiplyAdd { a, b, c } =&gt; {
+<a href=#858 id=858 data-nosnippet>858</a>                edges.insert(<span class="string">"a"</span>, a);
+<a href=#859 id=859 data-nosnippet>859</a>                edges.insert(<span class="string">"b"</span>, b);
+<a href=#860 id=860 data-nosnippet>860</a>                edges.insert(<span class="string">"c"</span>, c);
+<a href=#861 id=861 data-nosnippet>861</a>                (<span class="string">"cooperativeMultiplyAdd"</span>.into(), <span class="number">4</span>)
+<a href=#862 id=862 data-nosnippet>862</a>            }
+<a href=#863 id=863 data-nosnippet>863</a>        };
+<a href=#864 id=864 data-nosnippet>864</a>
+<a href=#865 id=865 data-nosnippet>865</a>        <span class="comment">// give uniform expressions an outline
+<a href=#866 id=866 data-nosnippet>866</a>        </span><span class="kw">let </span>color_attr = <span class="kw">match </span>info {
+<a href=#867 id=867 data-nosnippet>867</a>            <span class="prelude-val">Some</span>(info) <span class="kw">if </span>info[handle].uniformity.non_uniform_result.is_none() =&gt; <span class="string">"fillcolor"</span>,
+<a href=#868 id=868 data-nosnippet>868</a>            <span class="kw">_ </span>=&gt; <span class="string">"color"</span>,
+<a href=#869 id=869 data-nosnippet>869</a>        };
+<a href=#870 id=870 data-nosnippet>870</a>        <span class="macro">writeln!</span>(
+<a href=#871 id=871 data-nosnippet>871</a>            output,
+<a href=#872 id=872 data-nosnippet>872</a>            <span class="string">"\t\t{}_{} [ {}=\"{}\" label=\"{:?} {}\" ]"</span>,
+<a href=#873 id=873 data-nosnippet>873</a>            prefix,
+<a href=#874 id=874 data-nosnippet>874</a>            Prefixed(handle),
+<a href=#875 id=875 data-nosnippet>875</a>            color_attr,
+<a href=#876 id=876 data-nosnippet>876</a>            COLORS[color_id],
+<a href=#877 id=877 data-nosnippet>877</a>            handle,
+<a href=#878 id=878 data-nosnippet>878</a>            label,
+<a href=#879 id=879 data-nosnippet>879</a>        )<span class="question-mark">?</span>;
+<a href=#880 id=880 data-nosnippet>880</a>
+<a href=#881 id=881 data-nosnippet>881</a>        <span class="kw">for </span>(key, edge) <span class="kw">in </span>edges.drain() {
+<a href=#882 id=882 data-nosnippet>882</a>            <span class="macro">writeln!</span>(
+<a href=#883 id=883 data-nosnippet>883</a>                output,
+<a href=#884 id=884 data-nosnippet>884</a>                <span class="string">"\t\t{}_{} -&gt; {}_{} [ label=\"{}\" ]"</span>,
+<a href=#885 id=885 data-nosnippet>885</a>                prefix,
+<a href=#886 id=886 data-nosnippet>886</a>                Prefixed(edge),
+<a href=#887 id=887 data-nosnippet>887</a>                prefix,
+<a href=#888 id=888 data-nosnippet>888</a>                Prefixed(handle),
+<a href=#889 id=889 data-nosnippet>889</a>                key,
+<a href=#890 id=890 data-nosnippet>890</a>            )<span class="question-mark">?</span>;
+<a href=#891 id=891 data-nosnippet>891</a>        }
+<a href=#892 id=892 data-nosnippet>892</a>        <span class="kw">match </span>payload.take() {
+<a href=#893 id=893 data-nosnippet>893</a>            <span class="prelude-val">Some</span>(Payload::Arguments(list)) =&gt; {
+<a href=#894 id=894 data-nosnippet>894</a>                <span class="macro">write!</span>(output, <span class="string">"\t\t{{"</span>)<span class="question-mark">?</span>;
+<a href=#895 id=895 data-nosnippet>895</a>                <span class="kw">for </span><span class="kw-2">&amp;</span>comp <span class="kw">in </span>list {
+<a href=#896 id=896 data-nosnippet>896</a>                    <span class="macro">write!</span>(output, <span class="string">" {}_{}"</span>, prefix, Prefixed(comp))<span class="question-mark">?</span>;
+<a href=#897 id=897 data-nosnippet>897</a>                }
+<a href=#898 id=898 data-nosnippet>898</a>                <span class="macro">writeln!</span>(output, <span class="string">" }} -&gt; {}_{}"</span>, prefix, Prefixed(handle))<span class="question-mark">?</span>;
+<a href=#899 id=899 data-nosnippet>899</a>            }
+<a href=#900 id=900 data-nosnippet>900</a>            <span class="prelude-val">Some</span>(Payload::Local(h)) =&gt; {
+<a href=#901 id=901 data-nosnippet>901</a>                <span class="macro">writeln!</span>(
+<a href=#902 id=902 data-nosnippet>902</a>                    output,
+<a href=#903 id=903 data-nosnippet>903</a>                    <span class="string">"\t\t{}_{} -&gt; {}_{}"</span>,
+<a href=#904 id=904 data-nosnippet>904</a>                    prefix,
+<a href=#905 id=905 data-nosnippet>905</a>                    Prefixed(h),
+<a href=#906 id=906 data-nosnippet>906</a>                    prefix,
+<a href=#907 id=907 data-nosnippet>907</a>                    Prefixed(handle),
+<a href=#908 id=908 data-nosnippet>908</a>                )<span class="question-mark">?</span>;
+<a href=#909 id=909 data-nosnippet>909</a>            }
+<a href=#910 id=910 data-nosnippet>910</a>            <span class="prelude-val">Some</span>(Payload::Global(h)) =&gt; {
+<a href=#911 id=911 data-nosnippet>911</a>                <span class="macro">writeln!</span>(
+<a href=#912 id=912 data-nosnippet>912</a>                    output,
+<a href=#913 id=913 data-nosnippet>913</a>                    <span class="string">"\t\t{} -&gt; {}_{} [fillcolor=gray]"</span>,
+<a href=#914 id=914 data-nosnippet>914</a>                    Prefixed(h),
+<a href=#915 id=915 data-nosnippet>915</a>                    prefix,
+<a href=#916 id=916 data-nosnippet>916</a>                    Prefixed(handle),
+<a href=#917 id=917 data-nosnippet>917</a>                )<span class="question-mark">?</span>;
+<a href=#918 id=918 data-nosnippet>918</a>            }
+<a href=#919 id=919 data-nosnippet>919</a>            <span class="prelude-val">None </span>=&gt; {}
+<a href=#920 id=920 data-nosnippet>920</a>        }
+<a href=#921 id=921 data-nosnippet>921</a>    }
+<a href=#922 id=922 data-nosnippet>922</a>
+<a href=#923 id=923 data-nosnippet>923</a>    <span class="prelude-val">Ok</span>(())
+<a href=#924 id=924 data-nosnippet>924</a>}
+<a href=#925 id=925 data-nosnippet>925</a>
+<a href=#926 id=926 data-nosnippet>926</a><span class="doccomment">/// Write shader module to a [`String`].
+<a href=#927 id=927 data-nosnippet>927</a></span><span class="kw">pub fn </span>write(
+<a href=#928 id=928 data-nosnippet>928</a>    module: <span class="kw-2">&amp;</span><span class="kw">crate</span>::Module,
+<a href=#929 id=929 data-nosnippet>929</a>    mod_info: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>ModuleInfo&gt;,
+<a href=#930 id=930 data-nosnippet>930</a>    options: Options,
+<a href=#931 id=931 data-nosnippet>931</a>) -&gt; <span class="prelude-ty">Result</span>&lt;String, FmtError&gt; {
+<a href=#932 id=932 data-nosnippet>932</a>    <span class="kw">use </span>core::fmt::Write <span class="kw">as _</span>;
+<a href=#933 id=933 data-nosnippet>933</a>
+<a href=#934 id=934 data-nosnippet>934</a>    <span class="kw">let </span><span class="kw-2">mut </span>output = String::new();
+<a href=#935 id=935 data-nosnippet>935</a>    output += <span class="string">"digraph Module {\n"</span>;
+<a href=#936 id=936 data-nosnippet>936</a>
+<a href=#937 id=937 data-nosnippet>937</a>    <span class="kw">if </span>!options.cfg_only {
+<a href=#938 id=938 data-nosnippet>938</a>        <span class="macro">writeln!</span>(output, <span class="string">"\tsubgraph cluster_globals {{"</span>)<span class="question-mark">?</span>;
+<a href=#939 id=939 data-nosnippet>939</a>        <span class="macro">writeln!</span>(output, <span class="string">"\t\tlabel=\"Globals\""</span>)<span class="question-mark">?</span>;
+<a href=#940 id=940 data-nosnippet>940</a>        <span class="kw">for </span>(handle, var) <span class="kw">in </span>module.global_variables.iter() {
+<a href=#941 id=941 data-nosnippet>941</a>            <span class="macro">writeln!</span>(
+<a href=#942 id=942 data-nosnippet>942</a>                output,
+<a href=#943 id=943 data-nosnippet>943</a>                <span class="string">"\t\t{} [ shape=hexagon label=\"{:?} {:?}/'{}'\" ]"</span>,
+<a href=#944 id=944 data-nosnippet>944</a>                Prefixed(handle),
+<a href=#945 id=945 data-nosnippet>945</a>                handle,
+<a href=#946 id=946 data-nosnippet>946</a>                var.space,
+<a href=#947 id=947 data-nosnippet>947</a>                name(<span class="kw-2">&amp;</span>var.name),
+<a href=#948 id=948 data-nosnippet>948</a>            )<span class="question-mark">?</span>;
+<a href=#949 id=949 data-nosnippet>949</a>        }
+<a href=#950 id=950 data-nosnippet>950</a>        <span class="macro">writeln!</span>(output, <span class="string">"\t}}"</span>)<span class="question-mark">?</span>;
+<a href=#951 id=951 data-nosnippet>951</a>    }
+<a href=#952 id=952 data-nosnippet>952</a>
+<a href=#953 id=953 data-nosnippet>953</a>    <span class="kw">for </span>(handle, fun) <span class="kw">in </span>module.functions.iter() {
+<a href=#954 id=954 data-nosnippet>954</a>        <span class="kw">let </span>prefix = Prefixed(handle).to_string();
+<a href=#955 id=955 data-nosnippet>955</a>        <span class="macro">writeln!</span>(output, <span class="string">"\tsubgraph cluster_{prefix} {{"</span>)<span class="question-mark">?</span>;
+<a href=#956 id=956 data-nosnippet>956</a>        <span class="macro">writeln!</span>(
+<a href=#957 id=957 data-nosnippet>957</a>            output,
+<a href=#958 id=958 data-nosnippet>958</a>            <span class="string">"\t\tlabel=\"Function{:?}/'{}'\""</span>,
+<a href=#959 id=959 data-nosnippet>959</a>            handle,
+<a href=#960 id=960 data-nosnippet>960</a>            name(<span class="kw-2">&amp;</span>fun.name)
+<a href=#961 id=961 data-nosnippet>961</a>        )<span class="question-mark">?</span>;
+<a href=#962 id=962 data-nosnippet>962</a>        <span class="kw">let </span>info = mod_info.map(|a| <span class="kw-2">&amp;</span>a[handle]);
+<a href=#963 id=963 data-nosnippet>963</a>        write_fun(<span class="kw-2">&amp;mut </span>output, prefix, fun, info, <span class="kw-2">&amp;</span>options)<span class="question-mark">?</span>;
+<a href=#964 id=964 data-nosnippet>964</a>        <span class="macro">writeln!</span>(output, <span class="string">"\t}}"</span>)<span class="question-mark">?</span>;
+<a href=#965 id=965 data-nosnippet>965</a>    }
+<a href=#966 id=966 data-nosnippet>966</a>    <span class="kw">for </span>(ep_index, ep) <span class="kw">in </span>module.entry_points.iter().enumerate() {
+<a href=#967 id=967 data-nosnippet>967</a>        <span class="kw">let </span>prefix = <span class="macro">format!</span>(<span class="string">"ep{ep_index}"</span>);
+<a href=#968 id=968 data-nosnippet>968</a>        <span class="macro">writeln!</span>(output, <span class="string">"\tsubgraph cluster_{prefix} {{"</span>)<span class="question-mark">?</span>;
+<a href=#969 id=969 data-nosnippet>969</a>        <span class="macro">writeln!</span>(output, <span class="string">"\t\tlabel=\"{:?}/'{}'\""</span>, ep.stage, ep.name)<span class="question-mark">?</span>;
+<a href=#970 id=970 data-nosnippet>970</a>        <span class="kw">let </span>info = mod_info.map(|a| a.get_entry_point(ep_index));
+<a href=#971 id=971 data-nosnippet>971</a>        write_fun(<span class="kw-2">&amp;mut </span>output, prefix, <span class="kw-2">&amp;</span>ep.function, info, <span class="kw-2">&amp;</span>options)<span class="question-mark">?</span>;
+<a href=#972 id=972 data-nosnippet>972</a>        <span class="macro">writeln!</span>(output, <span class="string">"\t}}"</span>)<span class="question-mark">?</span>;
+<a href=#973 id=973 data-nosnippet>973</a>    }
+<a href=#974 id=974 data-nosnippet>974</a>
+<a href=#975 id=975 data-nosnippet>975</a>    output += <span class="string">"}\n"</span>;
+<a href=#976 id=976 data-nosnippet>976</a>    <span class="prelude-val">Ok</span>(output)
+<a href=#977 id=977 data-nosnippet>977</a>}
 </code></pre></div></section></main></body></html>

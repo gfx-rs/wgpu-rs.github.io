@@ -239,204 +239,212 @@
 <a href=#239 id=239 data-nosnippet>239</a>// Overload.
 <a href=#240 id=240 data-nosnippet>240</a>rayQueryGetCandidateIntersection(rq: ptr&lt;function, ray_query&lt;vertex_return&gt;&gt;) -&gt; RayIntersection
 <a href=#241 id=241 data-nosnippet>241</a>
-<a href=#242 id=242 data-nosnippet>242</a>// - Returns the vertices of the hit triangle considered `Committed`.
-<a href=#243 id=243 data-nosnippet>243</a>// - If `rq` was not previously initialized, the call is discarded.
-<a href=#244 id=244 data-nosnippet>244</a>// - If the previous proceed returned true or there were no previous proceed calls since the last initialize, a
-<a href=#245 id=245 data-nosnippet>245</a>//   zero-initialized `array` is returned.
-<a href=#246 id=246 data-nosnippet>246</a>// - If the last hit was not a triangle, a zero-initialized `array` is returned.
-<a href=#247 id=247 data-nosnippet>247</a>getCommittedHitVertexPositions(rq: ptr&lt;function, ray_query&lt;vertex_return&gt;&gt;) -&gt; array&lt;vec3&lt;f32&gt;, 3&gt;
-<a href=#248 id=248 data-nosnippet>248</a>
-<a href=#249 id=249 data-nosnippet>249</a>// - Returns the vertices of the hit triangle considered `Candidate`.
-<a href=#250 id=250 data-nosnippet>250</a>// - If `rq` was not previously initialized, the call is discarded.
-<a href=#251 id=251 data-nosnippet>251</a>// - If the previous proceed returned true or there were no previous proceed calls since the last initialize, a
-<a href=#252 id=252 data-nosnippet>252</a>//   zero-initialized `array` is returned.
-<a href=#253 id=253 data-nosnippet>253</a>// - If the last hit was not a triangle, a zero-initialized `array` is returned.
-<a href=#254 id=254 data-nosnippet>254</a>getCandidateHitVertexPositions(rq: ptr&lt;function, ray_query&lt;vertex_return&gt;&gt;) -&gt; array&lt;vec3&lt;f32&gt;, 3&gt;
-<a href=#255 id=255 data-nosnippet>255</a>
-<a href=#256 id=256 data-nosnippet>256</a>// A `RayDesc` is invalid if:
-<a href=#257 id=257 data-nosnippet>257</a>// - `ray_desc.flags` contains more than one of `SKIP_TRIANGLES` and `SKIP_AABBS`
-<a href=#258 id=258 data-nosnippet>258</a>// - `ray_desc.flags` contains more than one of `SKIP_TRIANGLES`, `CULL_BACK_FACING` and `CULL_FRONT_FACING`
-<a href=#259 id=259 data-nosnippet>259</a>// - `ray_desc.flags` contains more than one of `FORCE_OPAQUE`, `FORCE_NO_OPAQUE`, `CULL_OPAQUE`, `CULL_NO_OPAQUE`
-<a href=#260 id=260 data-nosnippet>260</a>// - `ray_desc.t_min` is less than `0.0`, or is not finite (`NaN` or `Inf`).
-<a href=#261 id=261 data-nosnippet>261</a>// - `ray_desc.t_max` is less than `0.0`, less than `ray_desc.t_min` (the first rule is implied by the second).
-<a href=#262 id=262 data-nosnippet>262</a>// - Any component of `ray_desc.origin` or `ray_desc.dir` is not finite (`NaN` or `Inf`)
-<a href=#263 id=263 data-nosnippet>263</a>// - `ray_desc.dir`'s length is zero (this implies `ray_desc.dir`)
-<a href=#264 id=264 data-nosnippet>264</a>struct RayDesc {
-<a href=#265 id=265 data-nosnippet>265</a>    // Contains flags to use for this ray (e.g. consider all `Blas`es opaque)
-<a href=#266 id=266 data-nosnippet>266</a>    flags: u32,
-<a href=#267 id=267 data-nosnippet>267</a>    // If the bitwise and of this and any `TlasInstance`'s `mask` is not zero then the object inside
-<a href=#268 id=268 data-nosnippet>268</a>    // the `Blas` contained within that `TlasInstance` may be hit.
-<a href=#269 id=269 data-nosnippet>269</a>    cull_mask: u32,
-<a href=#270 id=270 data-nosnippet>270</a>    // Only points on the ray whose t is greater than this may be hit.
-<a href=#271 id=271 data-nosnippet>271</a>    t_min: f32,
-<a href=#272 id=272 data-nosnippet>272</a>    // Only points on the ray whose t is less than this may be hit.
-<a href=#273 id=273 data-nosnippet>273</a>    t_max: f32,
-<a href=#274 id=274 data-nosnippet>274</a>    // The origin of the ray.
-<a href=#275 id=275 data-nosnippet>275</a>    origin: vec3&lt;f32&gt;,
-<a href=#276 id=276 data-nosnippet>276</a>    // The direction of the ray, t is calculated as the length down the ray divided by the length of `dir`.
-<a href=#277 id=277 data-nosnippet>277</a>    dir: vec3&lt;f32&gt;,
-<a href=#278 id=278 data-nosnippet>278</a>}
-<a href=#279 id=279 data-nosnippet>279</a>
-<a href=#280 id=280 data-nosnippet>280</a>struct RayIntersection {
-<a href=#281 id=281 data-nosnippet>281</a>    // the kind of the hit, no other member of this structure is useful if this is equal
-<a href=#282 id=282 data-nosnippet>282</a>    // to constant `RAY_QUERY_INTERSECTION_NONE`.
-<a href=#283 id=283 data-nosnippet>283</a>    kind: u32,
-<a href=#284 id=284 data-nosnippet>284</a>    // Distance from starting point, measured in units of `RayDesc::dir`.
-<a href=#285 id=285 data-nosnippet>285</a>    t: f32,
-<a href=#286 id=286 data-nosnippet>286</a>    // Corresponds to `instance.custom_data` where `instance` is the `TlasInstance`
-<a href=#287 id=287 data-nosnippet>287</a>    // that the intersected object was contained in.
-<a href=#288 id=288 data-nosnippet>288</a>    instance_custom_data: u32,
-<a href=#289 id=289 data-nosnippet>289</a>    // The index into the `TlasPackage` to get the `TlasInstance` that the hit object is in
-<a href=#290 id=290 data-nosnippet>290</a>    instance_index: u32,
-<a href=#291 id=291 data-nosnippet>291</a>    // The offset into the shader binding table. Currently, this value is always 0.
-<a href=#292 id=292 data-nosnippet>292</a>    sbt_record_offset: u32,
-<a href=#293 id=293 data-nosnippet>293</a>    // The index into the `Blas`'s build descriptor (e.g. if `BlasBuildEntry::geometry` is
-<a href=#294 id=294 data-nosnippet>294</a>    // `BlasGeometries::TriangleGeometries` then it is the index into that contained vector).
-<a href=#295 id=295 data-nosnippet>295</a>    geometry_index: u32,
-<a href=#296 id=296 data-nosnippet>296</a>    // The object hit's index into the provided buffer (e.g. if the object is a triangle
-<a href=#297 id=297 data-nosnippet>297</a>    // then this is the triangle index)
-<a href=#298 id=298 data-nosnippet>298</a>    primitive_index: u32,
-<a href=#299 id=299 data-nosnippet>299</a>    // Two of the barycentric coordinates, the third can be calculated (only useful if this is a triangle).
-<a href=#300 id=300 data-nosnippet>300</a>    barycentrics: vec2&lt;f32&gt;,
-<a href=#301 id=301 data-nosnippet>301</a>    // Whether the hit face is the front (only useful if this is a triangle).
-<a href=#302 id=302 data-nosnippet>302</a>    front_face: bool,
-<a href=#303 id=303 data-nosnippet>303</a>    // Matrix for converting from object-space to world-space.
-<a href=#304 id=304 data-nosnippet>304</a>    //
-<a href=#305 id=305 data-nosnippet>305</a>    // This matrix needs to be on the left side of the multiplication. Using it the other way round will not work.
-<a href=#306 id=306 data-nosnippet>306</a>    // Use it this way: `let transformed_vector = intersecion.object_to_world * vec4&lt;f32&gt;(x, y, z, transform_multiplier);
-<a href=#307 id=307 data-nosnippet>307</a>    object_to_world: mat4x3&lt;f32&gt;,
-<a href=#308 id=308 data-nosnippet>308</a>    // Matrix for converting from world-space to object-space
-<a href=#309 id=309 data-nosnippet>309</a>    //
-<a href=#310 id=310 data-nosnippet>310</a>    // This matrix needs to be on the left side of the multiplication. Using it the other way round will not work.
-<a href=#311 id=311 data-nosnippet>311</a>    // Use it this way: `let transformed_vector = intersecion.world_to_object * vec4&lt;f32&gt;(x, y, z, transform_multiplier);
-<a href=#312 id=312 data-nosnippet>312</a>    world_to_object: mat4x3&lt;f32&gt;,
-<a href=#313 id=313 data-nosnippet>313</a>}
-<a href=#314 id=314 data-nosnippet>314</a>
-<a href=#315 id=315 data-nosnippet>315</a>/// -- Flags for `RayDesc::flags` --
-<a href=#316 id=316 data-nosnippet>316</a>
-<a href=#317 id=317 data-nosnippet>317</a>// All `Blas`es are marked as opaque.
-<a href=#318 id=318 data-nosnippet>318</a>const FORCE_OPAQUE = 0x1;
-<a href=#319 id=319 data-nosnippet>319</a>
-<a href=#320 id=320 data-nosnippet>320</a>// All `Blas`es are marked as non-opaque.
-<a href=#321 id=321 data-nosnippet>321</a>const FORCE_NO_OPAQUE = 0x2;
+<a href=#242 id=242 data-nosnippet>242</a>// - Returns the largest `t` that a new hit may have: the `t` of the latest committed hit, or the last
+<a href=#243 id=243 data-nosnippet>243</a>//   `ray_desc.tmax` if there are no committed hits.
+<a href=#244 id=244 data-nosnippet>244</a>// - Unlike `rayQueryGetCommittedIntersection`, this may be called before `rayQueryProceed` has returned false.
+<a href=#245 id=245 data-nosnippet>245</a>// - If `rq` was not previously initialized, the call is discarded and `0.0` is returned.
+<a href=#246 id=246 data-nosnippet>246</a>rayQueryGetCurrentTMax(rq: ptr&lt;function, ray_query&gt;) -&gt; f32
+<a href=#247 id=247 data-nosnippet>247</a>// Overload.
+<a href=#248 id=248 data-nosnippet>248</a>rayQueryGetCurrentTMax(rq: ptr&lt;function, ray_query&lt;vertex_return&gt;&gt;) -&gt; f32
+<a href=#249 id=249 data-nosnippet>249</a>
+<a href=#250 id=250 data-nosnippet>250</a>// - Returns the vertices of the hit triangle considered `Committed`.
+<a href=#251 id=251 data-nosnippet>251</a>// - If `rq` was not previously initialized, the call is discarded.
+<a href=#252 id=252 data-nosnippet>252</a>// - If the previous proceed returned true or there were no previous proceed calls since the last initialize, a
+<a href=#253 id=253 data-nosnippet>253</a>//   zero-initialized `array` is returned.
+<a href=#254 id=254 data-nosnippet>254</a>// - If the last hit was not a triangle, a zero-initialized `array` is returned.
+<a href=#255 id=255 data-nosnippet>255</a>getCommittedHitVertexPositions(rq: ptr&lt;function, ray_query&lt;vertex_return&gt;&gt;) -&gt; array&lt;vec3&lt;f32&gt;, 3&gt;
+<a href=#256 id=256 data-nosnippet>256</a>
+<a href=#257 id=257 data-nosnippet>257</a>// - Returns the vertices of the hit triangle considered `Candidate`.
+<a href=#258 id=258 data-nosnippet>258</a>// - If `rq` was not previously initialized, the call is discarded.
+<a href=#259 id=259 data-nosnippet>259</a>// - If the previous proceed returned true or there were no previous proceed calls since the last initialize, a
+<a href=#260 id=260 data-nosnippet>260</a>//   zero-initialized `array` is returned.
+<a href=#261 id=261 data-nosnippet>261</a>// - If the last hit was not a triangle, a zero-initialized `array` is returned.
+<a href=#262 id=262 data-nosnippet>262</a>getCandidateHitVertexPositions(rq: ptr&lt;function, ray_query&lt;vertex_return&gt;&gt;) -&gt; array&lt;vec3&lt;f32&gt;, 3&gt;
+<a href=#263 id=263 data-nosnippet>263</a>
+<a href=#264 id=264 data-nosnippet>264</a>// A `RayDesc` is invalid if:
+<a href=#265 id=265 data-nosnippet>265</a>// - `ray_desc.flags` contains more than one of `SKIP_TRIANGLES` and `SKIP_AABBS`
+<a href=#266 id=266 data-nosnippet>266</a>// - `ray_desc.flags` contains more than one of `SKIP_TRIANGLES`, `CULL_BACK_FACING` and `CULL_FRONT_FACING`
+<a href=#267 id=267 data-nosnippet>267</a>// - `ray_desc.flags` contains more than one of `FORCE_OPAQUE`, `FORCE_NO_OPAQUE`, `CULL_OPAQUE`, `CULL_NO_OPAQUE`
+<a href=#268 id=268 data-nosnippet>268</a>// - `ray_desc.t_min` is less than `0.0`, or is not finite (`NaN` or `Inf`).
+<a href=#269 id=269 data-nosnippet>269</a>// - `ray_desc.t_max` is less than `0.0`, less than `ray_desc.t_min` (the first rule is implied by the second).
+<a href=#270 id=270 data-nosnippet>270</a>// - Any component of `ray_desc.origin` or `ray_desc.dir` is not finite (`NaN` or `Inf`)
+<a href=#271 id=271 data-nosnippet>271</a>// - `ray_desc.dir`'s length is zero (this implies `ray_desc.dir`)
+<a href=#272 id=272 data-nosnippet>272</a>struct RayDesc {
+<a href=#273 id=273 data-nosnippet>273</a>    // Contains flags to use for this ray (e.g. consider all `Blas`es opaque)
+<a href=#274 id=274 data-nosnippet>274</a>    flags: u32,
+<a href=#275 id=275 data-nosnippet>275</a>    // If the bitwise and of this and any `TlasInstance`'s `mask` is not zero then the object inside
+<a href=#276 id=276 data-nosnippet>276</a>    // the `Blas` contained within that `TlasInstance` may be hit.
+<a href=#277 id=277 data-nosnippet>277</a>    cull_mask: u32,
+<a href=#278 id=278 data-nosnippet>278</a>    // Only points on the ray whose t is greater than this may be hit.
+<a href=#279 id=279 data-nosnippet>279</a>    t_min: f32,
+<a href=#280 id=280 data-nosnippet>280</a>    // Only points on the ray whose t is less than this may be hit.
+<a href=#281 id=281 data-nosnippet>281</a>    t_max: f32,
+<a href=#282 id=282 data-nosnippet>282</a>    // The origin of the ray.
+<a href=#283 id=283 data-nosnippet>283</a>    origin: vec3&lt;f32&gt;,
+<a href=#284 id=284 data-nosnippet>284</a>    // The direction of the ray, t is calculated as the length down the ray divided by the length of `dir`.
+<a href=#285 id=285 data-nosnippet>285</a>    dir: vec3&lt;f32&gt;,
+<a href=#286 id=286 data-nosnippet>286</a>}
+<a href=#287 id=287 data-nosnippet>287</a>
+<a href=#288 id=288 data-nosnippet>288</a>struct RayIntersection {
+<a href=#289 id=289 data-nosnippet>289</a>    // the kind of the hit, no other member of this structure is useful if this is equal
+<a href=#290 id=290 data-nosnippet>290</a>    // to constant `RAY_QUERY_INTERSECTION_NONE`.
+<a href=#291 id=291 data-nosnippet>291</a>    kind: u32,
+<a href=#292 id=292 data-nosnippet>292</a>    // Distance from starting point, measured in units of `RayDesc::dir`.
+<a href=#293 id=293 data-nosnippet>293</a>    t: f32,
+<a href=#294 id=294 data-nosnippet>294</a>    // Corresponds to `instance.custom_data` where `instance` is the `TlasInstance`
+<a href=#295 id=295 data-nosnippet>295</a>    // that the intersected object was contained in.
+<a href=#296 id=296 data-nosnippet>296</a>    instance_custom_data: u32,
+<a href=#297 id=297 data-nosnippet>297</a>    // The index into the `TlasPackage` to get the `TlasInstance` that the hit object is in
+<a href=#298 id=298 data-nosnippet>298</a>    instance_index: u32,
+<a href=#299 id=299 data-nosnippet>299</a>    // The offset into the shader binding table. Currently, this value is always 0.
+<a href=#300 id=300 data-nosnippet>300</a>    sbt_record_offset: u32,
+<a href=#301 id=301 data-nosnippet>301</a>    // The index into the `Blas`'s build descriptor (e.g. if `BlasBuildEntry::geometry` is
+<a href=#302 id=302 data-nosnippet>302</a>    // `BlasGeometries::TriangleGeometries` then it is the index into that contained vector).
+<a href=#303 id=303 data-nosnippet>303</a>    geometry_index: u32,
+<a href=#304 id=304 data-nosnippet>304</a>    // The object hit's index into the provided buffer (e.g. if the object is a triangle
+<a href=#305 id=305 data-nosnippet>305</a>    // then this is the triangle index)
+<a href=#306 id=306 data-nosnippet>306</a>    primitive_index: u32,
+<a href=#307 id=307 data-nosnippet>307</a>    // Two of the barycentric coordinates, the third can be calculated (only useful if this is a triangle).
+<a href=#308 id=308 data-nosnippet>308</a>    barycentrics: vec2&lt;f32&gt;,
+<a href=#309 id=309 data-nosnippet>309</a>    // Whether the hit face is the front (only useful if this is a triangle).
+<a href=#310 id=310 data-nosnippet>310</a>    front_face: bool,
+<a href=#311 id=311 data-nosnippet>311</a>    // Matrix for converting from object-space to world-space.
+<a href=#312 id=312 data-nosnippet>312</a>    //
+<a href=#313 id=313 data-nosnippet>313</a>    // This matrix needs to be on the left side of the multiplication. Using it the other way round will not work.
+<a href=#314 id=314 data-nosnippet>314</a>    // Use it this way: `let transformed_vector = intersecion.object_to_world * vec4&lt;f32&gt;(x, y, z, transform_multiplier);
+<a href=#315 id=315 data-nosnippet>315</a>    object_to_world: mat4x3&lt;f32&gt;,
+<a href=#316 id=316 data-nosnippet>316</a>    // Matrix for converting from world-space to object-space
+<a href=#317 id=317 data-nosnippet>317</a>    //
+<a href=#318 id=318 data-nosnippet>318</a>    // This matrix needs to be on the left side of the multiplication. Using it the other way round will not work.
+<a href=#319 id=319 data-nosnippet>319</a>    // Use it this way: `let transformed_vector = intersecion.world_to_object * vec4&lt;f32&gt;(x, y, z, transform_multiplier);
+<a href=#320 id=320 data-nosnippet>320</a>    world_to_object: mat4x3&lt;f32&gt;,
+<a href=#321 id=321 data-nosnippet>321</a>}
 <a href=#322 id=322 data-nosnippet>322</a>
-<a href=#323 id=323 data-nosnippet>323</a>// Instead of searching for the closest hit return the first hit.
-<a href=#324 id=324 data-nosnippet>324</a>const TERMINATE_ON_FIRST_HIT = 0x4;
-<a href=#325 id=325 data-nosnippet>325</a>
-<a href=#326 id=326 data-nosnippet>326</a>// Unused: implemented for raytracing pipelines.
-<a href=#327 id=327 data-nosnippet>327</a>const SKIP_CLOSEST_HIT_SHADER = 0x8;
-<a href=#328 id=328 data-nosnippet>328</a>
-<a href=#329 id=329 data-nosnippet>329</a>// If `RayIntersection::front_face` is false do not return a hit.
-<a href=#330 id=330 data-nosnippet>330</a>const CULL_BACK_FACING = 0x10;
-<a href=#331 id=331 data-nosnippet>331</a>
-<a href=#332 id=332 data-nosnippet>332</a>// If `RayIntersection::front_face` is true do not return a hit.
-<a href=#333 id=333 data-nosnippet>333</a>const CULL_FRONT_FACING = 0x20;
-<a href=#334 id=334 data-nosnippet>334</a>
-<a href=#335 id=335 data-nosnippet>335</a>// If the `Blas` a intersection is checking is marked as opaque do not return a hit.
-<a href=#336 id=336 data-nosnippet>336</a>const CULL_OPAQUE = 0x40;
-<a href=#337 id=337 data-nosnippet>337</a>
-<a href=#338 id=338 data-nosnippet>338</a>// If the `Blas` a intersection is checking is not marked as opaque do not return a hit.
-<a href=#339 id=339 data-nosnippet>339</a>const CULL_NO_OPAQUE = 0x80;
-<a href=#340 id=340 data-nosnippet>340</a>
-<a href=#341 id=341 data-nosnippet>341</a>// If the `Blas` a intersection is checking contains triangles do not return a hit.
-<a href=#342 id=342 data-nosnippet>342</a>const SKIP_TRIANGLES = 0x100;
-<a href=#343 id=343 data-nosnippet>343</a>
-<a href=#344 id=344 data-nosnippet>344</a>// If the `Blas` a intersection is checking contains AABBs do not return a hit.
-<a href=#345 id=345 data-nosnippet>345</a>const SKIP_AABBS = 0x200;
-<a href=#346 id=346 data-nosnippet>346</a>
-<a href=#347 id=347 data-nosnippet>347</a>/// -- Constants for `RayIntersection::kind` --
+<a href=#323 id=323 data-nosnippet>323</a>/// -- Flags for `RayDesc::flags` --
+<a href=#324 id=324 data-nosnippet>324</a>
+<a href=#325 id=325 data-nosnippet>325</a>// All `Blas`es are marked as opaque.
+<a href=#326 id=326 data-nosnippet>326</a>const FORCE_OPAQUE = 0x1;
+<a href=#327 id=327 data-nosnippet>327</a>
+<a href=#328 id=328 data-nosnippet>328</a>// All `Blas`es are marked as non-opaque.
+<a href=#329 id=329 data-nosnippet>329</a>const FORCE_NO_OPAQUE = 0x2;
+<a href=#330 id=330 data-nosnippet>330</a>
+<a href=#331 id=331 data-nosnippet>331</a>// Instead of searching for the closest hit return the first hit.
+<a href=#332 id=332 data-nosnippet>332</a>const TERMINATE_ON_FIRST_HIT = 0x4;
+<a href=#333 id=333 data-nosnippet>333</a>
+<a href=#334 id=334 data-nosnippet>334</a>// Unused: implemented for raytracing pipelines.
+<a href=#335 id=335 data-nosnippet>335</a>const SKIP_CLOSEST_HIT_SHADER = 0x8;
+<a href=#336 id=336 data-nosnippet>336</a>
+<a href=#337 id=337 data-nosnippet>337</a>// If `RayIntersection::front_face` is false do not return a hit.
+<a href=#338 id=338 data-nosnippet>338</a>const CULL_BACK_FACING = 0x10;
+<a href=#339 id=339 data-nosnippet>339</a>
+<a href=#340 id=340 data-nosnippet>340</a>// If `RayIntersection::front_face` is true do not return a hit.
+<a href=#341 id=341 data-nosnippet>341</a>const CULL_FRONT_FACING = 0x20;
+<a href=#342 id=342 data-nosnippet>342</a>
+<a href=#343 id=343 data-nosnippet>343</a>// If the `Blas` a intersection is checking is marked as opaque do not return a hit.
+<a href=#344 id=344 data-nosnippet>344</a>const CULL_OPAQUE = 0x40;
+<a href=#345 id=345 data-nosnippet>345</a>
+<a href=#346 id=346 data-nosnippet>346</a>// If the `Blas` a intersection is checking is not marked as opaque do not return a hit.
+<a href=#347 id=347 data-nosnippet>347</a>const CULL_NO_OPAQUE = 0x80;
 <a href=#348 id=348 data-nosnippet>348</a>
-<a href=#349 id=349 data-nosnippet>349</a>// The ray hit nothing.
-<a href=#350 id=350 data-nosnippet>350</a>const RAY_QUERY_INTERSECTION_NONE = 0;
+<a href=#349 id=349 data-nosnippet>349</a>// If the `Blas` a intersection is checking contains triangles do not return a hit.
+<a href=#350 id=350 data-nosnippet>350</a>const SKIP_TRIANGLES = 0x100;
 <a href=#351 id=351 data-nosnippet>351</a>
-<a href=#352 id=352 data-nosnippet>352</a>// The ray hit a triangle.
-<a href=#353 id=353 data-nosnippet>353</a>const RAY_QUERY_INTERSECTION_TRIANGLE = 1;
+<a href=#352 id=352 data-nosnippet>352</a>// If the `Blas` a intersection is checking contains AABBs do not return a hit.
+<a href=#353 id=353 data-nosnippet>353</a>const SKIP_AABBS = 0x200;
 <a href=#354 id=354 data-nosnippet>354</a>
-<a href=#355 id=355 data-nosnippet>355</a>// The ray hit a custom object, this will only happen in a committed intersection
-<a href=#356 id=356 data-nosnippet>356</a>// if a ray which intersected a bounding box for a custom object which was then committed.
-<a href=#357 id=357 data-nosnippet>357</a>const RAY_QUERY_INTERSECTION_GENERATED = 2;
-<a href=#358 id=358 data-nosnippet>358</a>
-<a href=#359 id=359 data-nosnippet>359</a>// The ray hit a AABB, this will only happen in a candidate intersection
-<a href=#360 id=360 data-nosnippet>360</a>// if the ray intersects the bounding box for a custom object.
-<a href=#361 id=361 data-nosnippet>361</a>const RAY_QUERY_INTERSECTION_AABB = 3;
-<a href=#362 id=362 data-nosnippet>362</a>```
-<a href=#363 id=363 data-nosnippet>363</a>
-<a href=#364 id=364 data-nosnippet>364</a>### Ray Tracing Pipelines
-<a href=#365 id=365 data-nosnippet>365</a>
-<a href=#366 id=366 data-nosnippet>366</a>Functions
-<a href=#367 id=367 data-nosnippet>367</a>
-<a href=#368 id=368 data-nosnippet>368</a>```wgsl
-<a href=#369 id=369 data-nosnippet>369</a>// Begins to check where (if anywhere) the ray defined by `ray_desc` hits in `acceleration_structure` calling through the `any_hit` shaders and `closest_hit` shader if something was hit or the `miss` shader if no hit was found
-<a href=#370 id=370 data-nosnippet>370</a>traceRay&lt;T&gt;(acceleration_structure: acceleration_structure, ray_desc: RayDesc, payload: ptr&lt;ray_payload, T&gt;)
-<a href=#371 id=371 data-nosnippet>371</a>```
-<a href=#372 id=372 data-nosnippet>372</a>
-<a href=#373 id=373 data-nosnippet>373</a>&gt; [!CAUTION]
-<a href=#374 id=374 data-nosnippet>374</a>&gt;
-<a href=#375 id=375 data-nosnippet>375</a>&gt; #### ⚠️Undefined behavior ⚠️:
-<a href=#376 id=376 data-nosnippet>376</a>&gt;
-<a href=#377 id=377 data-nosnippet>377</a>&gt; Calling `traceRay` inside another `traceRay` more than `max_recursion_depth` times
-<a href=#378 id=378 data-nosnippet>378</a>&gt;
-<a href=#379 id=379 data-nosnippet>379</a>&gt; \*this is only known undefined behaviour, and will be worked around in the future.
+<a href=#355 id=355 data-nosnippet>355</a>/// -- Constants for `RayIntersection::kind` --
+<a href=#356 id=356 data-nosnippet>356</a>
+<a href=#357 id=357 data-nosnippet>357</a>// The ray hit nothing.
+<a href=#358 id=358 data-nosnippet>358</a>const RAY_QUERY_INTERSECTION_NONE = 0;
+<a href=#359 id=359 data-nosnippet>359</a>
+<a href=#360 id=360 data-nosnippet>360</a>// The ray hit a triangle.
+<a href=#361 id=361 data-nosnippet>361</a>const RAY_QUERY_INTERSECTION_TRIANGLE = 1;
+<a href=#362 id=362 data-nosnippet>362</a>
+<a href=#363 id=363 data-nosnippet>363</a>// The ray hit a custom object, this will only happen in a committed intersection
+<a href=#364 id=364 data-nosnippet>364</a>// if a ray which intersected a bounding box for a custom object which was then committed.
+<a href=#365 id=365 data-nosnippet>365</a>const RAY_QUERY_INTERSECTION_GENERATED = 2;
+<a href=#366 id=366 data-nosnippet>366</a>
+<a href=#367 id=367 data-nosnippet>367</a>// The ray hit a AABB, this will only happen in a candidate intersection
+<a href=#368 id=368 data-nosnippet>368</a>// if the ray intersects the bounding box for a custom object.
+<a href=#369 id=369 data-nosnippet>369</a>const RAY_QUERY_INTERSECTION_AABB = 3;
+<a href=#370 id=370 data-nosnippet>370</a>```
+<a href=#371 id=371 data-nosnippet>371</a>
+<a href=#372 id=372 data-nosnippet>372</a>### Ray Tracing Pipelines
+<a href=#373 id=373 data-nosnippet>373</a>
+<a href=#374 id=374 data-nosnippet>374</a>Functions
+<a href=#375 id=375 data-nosnippet>375</a>
+<a href=#376 id=376 data-nosnippet>376</a>```wgsl
+<a href=#377 id=377 data-nosnippet>377</a>// Begins to check where (if anywhere) the ray defined by `ray_desc` hits in `acceleration_structure` calling through the `any_hit` shaders and `closest_hit` shader if something was hit or the `miss` shader if no hit was found
+<a href=#378 id=378 data-nosnippet>378</a>traceRay&lt;T&gt;(acceleration_structure: acceleration_structure, ray_desc: RayDesc, payload: ptr&lt;ray_payload, T&gt;)
+<a href=#379 id=379 data-nosnippet>379</a>```
 <a href=#380 id=380 data-nosnippet>380</a>
-<a href=#381 id=381 data-nosnippet>381</a>New shader stages
-<a href=#382 id=382 data-nosnippet>382</a>
-<a href=#383 id=383 data-nosnippet>383</a>```wgsl
-<a href=#384 id=384 data-nosnippet>384</a>// First stage to be called, allowed to call `traceRay`
-<a href=#385 id=385 data-nosnippet>385</a>@ray_generation
-<a href=#386 id=386 data-nosnippet>386</a>fn rg() {}
-<a href=#387 id=387 data-nosnippet>387</a>
-<a href=#388 id=388 data-nosnippet>388</a>// Stage called on any hit that is not opaque, not allowed to call `traceRay`
-<a href=#389 id=389 data-nosnippet>389</a>@any_hit
-<a href=#390 id=390 data-nosnippet>390</a>fn ah() {}
-<a href=#391 id=391 data-nosnippet>391</a>
-<a href=#392 id=392 data-nosnippet>392</a>// Stage called on the closest hit, allowed to call `traceRay`
-<a href=#393 id=393 data-nosnippet>393</a>@closest_hit
-<a href=#394 id=394 data-nosnippet>394</a>fn ch() {}
+<a href=#381 id=381 data-nosnippet>381</a>&gt; [!CAUTION]
+<a href=#382 id=382 data-nosnippet>382</a>&gt;
+<a href=#383 id=383 data-nosnippet>383</a>&gt; #### ⚠️Undefined behavior ⚠️:
+<a href=#384 id=384 data-nosnippet>384</a>&gt;
+<a href=#385 id=385 data-nosnippet>385</a>&gt; Calling `traceRay` inside another `traceRay` more than `max_recursion_depth` times
+<a href=#386 id=386 data-nosnippet>386</a>&gt;
+<a href=#387 id=387 data-nosnippet>387</a>&gt; \*this is only known undefined behaviour, and will be worked around in the future.
+<a href=#388 id=388 data-nosnippet>388</a>
+<a href=#389 id=389 data-nosnippet>389</a>New shader stages
+<a href=#390 id=390 data-nosnippet>390</a>
+<a href=#391 id=391 data-nosnippet>391</a>```wgsl
+<a href=#392 id=392 data-nosnippet>392</a>// First stage to be called, allowed to call `traceRay`
+<a href=#393 id=393 data-nosnippet>393</a>@ray_generation
+<a href=#394 id=394 data-nosnippet>394</a>fn rg() {}
 <a href=#395 id=395 data-nosnippet>395</a>
-<a href=#396 id=396 data-nosnippet>396</a>// Stage call if there was never a hit, allowed to call `traceRay`
-<a href=#397 id=397 data-nosnippet>397</a>@miss
-<a href=#398 id=398 data-nosnippet>398</a>fn miss() {}
-<a href=#399 id=399 data-nosnippet>399</a>```
-<a href=#400 id=400 data-nosnippet>400</a>
-<a href=#401 id=401 data-nosnippet>401</a>Ray Tracing pipeline-specific builtins
-<a href=#402 id=402 data-nosnippet>402</a>
-<a href=#403 id=403 data-nosnippet>403</a>| Builtin                | Type          | Stages                     | Description                                                                                                                                                  |
-<a href=#404 id=404 data-nosnippet>404</a>| ---------------------- | ------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-<a href=#405 id=405 data-nosnippet>405</a>| `ray_invocation_id`    | `vec3&lt;u32&gt;`   | all                        | The id of this ray within the rays created.                                                                                                                  |
-<a href=#406 id=406 data-nosnippet>406</a>| `num_ray_invocations`  | `vec3&lt;u32&gt;`   | all                        | The number of rays created.                                                                                                                                  |
-<a href=#407 id=407 data-nosnippet>407</a>| `world_ray_origin`     | `vec3&lt;f32&gt;`   | any hit, closest hit, miss | The origin of the ray in world space.                                                                                                                        |
-<a href=#408 id=408 data-nosnippet>408</a>| `world_ray_direction`  | `vec3&lt;f32&gt;`   | any hit, closest hit, miss | The direction of the ray in world space.                                                                                                                     |
-<a href=#409 id=409 data-nosnippet>409</a>| `ray_t_min`            | `f32`         | any hit, closest hit, miss | The `t_min` given in the `RayDesc`.                                                                                                                          |
-<a href=#410 id=410 data-nosnippet>410</a>| `ray_t_current_max`    | `f32`         | any hit, closest hit, miss | The closest committed hit if there is one, otherwise the `t_max` in the `RayDesc`.                                                                           |
-<a href=#411 id=411 data-nosnippet>411</a>| `object_ray_origin`    | `vec3&lt;f32&gt;`   | any hit, closest hit       | The origin of the ray in the space of the hit object.                                                                                                        |
-<a href=#412 id=412 data-nosnippet>412</a>| `object_ray_direction` | `vec3&lt;f32&gt;`   | any hit, closest hit       | The direction of the ray in the space of the hit object.                                                                                                     |
-<a href=#413 id=413 data-nosnippet>413</a>| `instance_custom_data` | `u32`         | any hit, closest hit       | Corresponds to `TlasInstance::custom_data` for the intersected object.                                                                                       |
-<a href=#414 id=414 data-nosnippet>414</a>| `geometry_index`       | `u32`         | any hit, closest hit       | The index of the geometry in the `Blas`.                                                                                                                     |
-<a href=#415 id=415 data-nosnippet>415</a>| `object_to_world`      | `mat4x3&lt;f32&gt;` | any hit, closest hit       | Matrix for converting from the space of the hit object to world-space.                                                                                       |
-<a href=#416 id=416 data-nosnippet>416</a>| `world_to_object`      | `mat4x3&lt;f32&gt;` | any hit, closest hit       | Matrix for converting from world-space to the space of the hit object.                                                                                       |
-<a href=#417 id=417 data-nosnippet>417</a>| `hit_kind`             | `u32`         | any hit, closest hit       | The kind of hit: 254 (0xFE) for a front facing triangle, 255 (0xFF) for a back facing one.                                                                   |
-<a href=#418 id=418 data-nosnippet>418</a>| `hit_barycentrics`     | `vec2&lt;f32&gt;`   | any hit, closest hit       | Two of the barycentric coordinates of the hit point, the first is `1.0 - x - y`, followed by the two others (only allowed if the hit object was a triangle). |
-<a href=#419 id=419 data-nosnippet>419</a>
-<a href=#420 id=420 data-nosnippet>420</a>Builtins usable in ray tracing pipelines that are not specific to them
-<a href=#421 id=421 data-nosnippet>421</a>
-<a href=#422 id=422 data-nosnippet>422</a>| Builtin                  | Type  | Stages               | Description                                                                                    |
-<a href=#423 id=423 data-nosnippet>423</a>| ------------------------ | ----- | -------------------- | ---------------------------------------------------------------------------------------------- |
-<a href=#424 id=424 data-nosnippet>424</a>| `instance_index`         | `u32` | any hit, closest hit | The index of the intersected instance in the `Tlas`.                                           |
-<a href=#425 id=425 data-nosnippet>425</a>| `primitive_index`        | `u32` | any hit, closest hit | The index of the intersected primitive within the geometry, requires `enable primitive_index`. |
-<a href=#426 id=426 data-nosnippet>426</a>| `subgroup_size`          | `u32` | all                  | The number of invocations in the subgroup, requires `enable subgroups`.                        |
-<a href=#427 id=427 data-nosnippet>427</a>| `subgroup_invocation_id` | `u32` | all                  | The id of this invocation within the subgroup, requires `enable subgroups`.                    |
-<a href=#428 id=428 data-nosnippet>428</a>
-<a href=#429 id=429 data-nosnippet>429</a>### Acceleration structure tags
-<a href=#430 id=430 data-nosnippet>430</a>
-<a href=#431 id=431 data-nosnippet>431</a>These are tags that can be added to a acceleration structure (`acceleration_structure` -&gt;
-<a href=#432 id=432 data-nosnippet>432</a>`acceleration_structure&lt;... insert tags here! ...&gt;`) and to a ray query (`ray_query` -&gt;
-<a href=#433 id=433 data-nosnippet>433</a>`ray_query&lt;... insert tags here! ...&gt;`). These require more features.
-<a href=#434 id=434 data-nosnippet>434</a>
-<a href=#435 id=435 data-nosnippet>435</a>| Tag             | Requirements                          | Description                                                            |
-<a href=#436 id=436 data-nosnippet>436</a>| --------------- | ------------------------------------- | ---------------------------------------------------------------------- |
-<a href=#437 id=437 data-nosnippet>437</a>| `vertex_return` | `enable wgpu_ray_query_vertex_return` | Allows getting the vertices of the hit triangle when using ray queries |
+<a href=#396 id=396 data-nosnippet>396</a>// Stage called on any hit that is not opaque, not allowed to call `traceRay`
+<a href=#397 id=397 data-nosnippet>397</a>@any_hit
+<a href=#398 id=398 data-nosnippet>398</a>fn ah() {}
+<a href=#399 id=399 data-nosnippet>399</a>
+<a href=#400 id=400 data-nosnippet>400</a>// Stage called on the closest hit, allowed to call `traceRay`
+<a href=#401 id=401 data-nosnippet>401</a>@closest_hit
+<a href=#402 id=402 data-nosnippet>402</a>fn ch() {}
+<a href=#403 id=403 data-nosnippet>403</a>
+<a href=#404 id=404 data-nosnippet>404</a>// Stage call if there was never a hit, allowed to call `traceRay`
+<a href=#405 id=405 data-nosnippet>405</a>@miss
+<a href=#406 id=406 data-nosnippet>406</a>fn miss() {}
+<a href=#407 id=407 data-nosnippet>407</a>```
+<a href=#408 id=408 data-nosnippet>408</a>
+<a href=#409 id=409 data-nosnippet>409</a>Ray Tracing pipeline-specific builtins
+<a href=#410 id=410 data-nosnippet>410</a>
+<a href=#411 id=411 data-nosnippet>411</a>| Builtin                | Type          | Stages                     | Description                                                                                                                                                  |
+<a href=#412 id=412 data-nosnippet>412</a>| ---------------------- | ------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+<a href=#413 id=413 data-nosnippet>413</a>| `ray_invocation_id`    | `vec3&lt;u32&gt;`   | all                        | The id of this ray within the rays created.                                                                                                                  |
+<a href=#414 id=414 data-nosnippet>414</a>| `num_ray_invocations`  | `vec3&lt;u32&gt;`   | all                        | The number of rays created.                                                                                                                                  |
+<a href=#415 id=415 data-nosnippet>415</a>| `world_ray_origin`     | `vec3&lt;f32&gt;`   | any hit, closest hit, miss | The origin of the ray in world space.                                                                                                                        |
+<a href=#416 id=416 data-nosnippet>416</a>| `world_ray_direction`  | `vec3&lt;f32&gt;`   | any hit, closest hit, miss | The direction of the ray in world space.                                                                                                                     |
+<a href=#417 id=417 data-nosnippet>417</a>| `ray_t_min`            | `f32`         | any hit, closest hit, miss | The `t_min` given in the `RayDesc`.                                                                                                                          |
+<a href=#418 id=418 data-nosnippet>418</a>| `ray_t_current_max`    | `f32`         | any hit, closest hit, miss | The closest committed hit if there is one, otherwise the `t_max` in the `RayDesc`.                                                                           |
+<a href=#419 id=419 data-nosnippet>419</a>| `object_ray_origin`    | `vec3&lt;f32&gt;`   | any hit, closest hit       | The origin of the ray in the space of the hit object.                                                                                                        |
+<a href=#420 id=420 data-nosnippet>420</a>| `object_ray_direction` | `vec3&lt;f32&gt;`   | any hit, closest hit       | The direction of the ray in the space of the hit object.                                                                                                     |
+<a href=#421 id=421 data-nosnippet>421</a>| `instance_custom_data` | `u32`         | any hit, closest hit       | Corresponds to `TlasInstance::custom_data` for the intersected object.                                                                                       |
+<a href=#422 id=422 data-nosnippet>422</a>| `geometry_index`       | `u32`         | any hit, closest hit       | The index of the geometry in the `Blas`.                                                                                                                     |
+<a href=#423 id=423 data-nosnippet>423</a>| `object_to_world`      | `mat4x3&lt;f32&gt;` | any hit, closest hit       | Matrix for converting from the space of the hit object to world-space.                                                                                       |
+<a href=#424 id=424 data-nosnippet>424</a>| `world_to_object`      | `mat4x3&lt;f32&gt;` | any hit, closest hit       | Matrix for converting from world-space to the space of the hit object.                                                                                       |
+<a href=#425 id=425 data-nosnippet>425</a>| `hit_kind`             | `u32`         | any hit, closest hit       | The kind of hit: 254 (0xFE) for a front facing triangle, 255 (0xFF) for a back facing one.                                                                   |
+<a href=#426 id=426 data-nosnippet>426</a>| `hit_barycentrics`     | `vec2&lt;f32&gt;`   | any hit, closest hit       | Two of the barycentric coordinates of the hit point, the first is `1.0 - x - y`, followed by the two others (only allowed if the hit object was a triangle). |
+<a href=#427 id=427 data-nosnippet>427</a>
+<a href=#428 id=428 data-nosnippet>428</a>Builtins usable in ray tracing pipelines that are not specific to them
+<a href=#429 id=429 data-nosnippet>429</a>
+<a href=#430 id=430 data-nosnippet>430</a>| Builtin                  | Type  | Stages               | Description                                                                                    |
+<a href=#431 id=431 data-nosnippet>431</a>| ------------------------ | ----- | -------------------- | ---------------------------------------------------------------------------------------------- |
+<a href=#432 id=432 data-nosnippet>432</a>| `instance_index`         | `u32` | any hit, closest hit | The index of the intersected instance in the `Tlas`.                                           |
+<a href=#433 id=433 data-nosnippet>433</a>| `primitive_index`        | `u32` | any hit, closest hit | The index of the intersected primitive within the geometry, requires `enable primitive_index`. |
+<a href=#434 id=434 data-nosnippet>434</a>| `subgroup_size`          | `u32` | all                  | The number of invocations in the subgroup, requires `enable subgroups`.                        |
+<a href=#435 id=435 data-nosnippet>435</a>| `subgroup_invocation_id` | `u32` | all                  | The id of this invocation within the subgroup, requires `enable subgroups`.                    |
+<a href=#436 id=436 data-nosnippet>436</a>
+<a href=#437 id=437 data-nosnippet>437</a>### Acceleration structure tags
 <a href=#438 id=438 data-nosnippet>438</a>
-<a href=#439 id=439 data-nosnippet>439</a>*/
-<a href=#440 id=440 data-nosnippet>440</a>
-<a href=#441 id=441 data-nosnippet>441</a></span><span class="kw">use crate</span>::{Blas, CommandEncoder, Device, Features, Queue, Tlas, TlasInstance};
+<a href=#439 id=439 data-nosnippet>439</a>These are tags that can be added to a acceleration structure (`acceleration_structure` -&gt;
+<a href=#440 id=440 data-nosnippet>440</a>`acceleration_structure&lt;... insert tags here! ...&gt;`) and to a ray query (`ray_query` -&gt;
+<a href=#441 id=441 data-nosnippet>441</a>`ray_query&lt;... insert tags here! ...&gt;`). These require more features.
+<a href=#442 id=442 data-nosnippet>442</a>
+<a href=#443 id=443 data-nosnippet>443</a>| Tag             | Requirements                          | Description                                                            |
+<a href=#444 id=444 data-nosnippet>444</a>| --------------- | ------------------------------------- | ---------------------------------------------------------------------- |
+<a href=#445 id=445 data-nosnippet>445</a>| `vertex_return` | `enable wgpu_ray_query_vertex_return` | Allows getting the vertices of the hit triangle when using ray queries |
+<a href=#446 id=446 data-nosnippet>446</a>
+<a href=#447 id=447 data-nosnippet>447</a>*/
+<a href=#448 id=448 data-nosnippet>448</a>
+<a href=#449 id=449 data-nosnippet>449</a></span><span class="kw">use crate</span>::{Blas, CommandEncoder, Device, Features, Queue, Tlas, TlasInstance};
 </code></pre></div></section></main></body></html>
