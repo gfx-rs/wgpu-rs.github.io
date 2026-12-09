@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"constant":["EXTERNAL_TEXTURE_PARAMS_BUFFER_SIZE"],"enum":["DeferredDestroy"],"struct":["CommandIndices","DeferredBufferMapPendingClosures","Device","ExternalTextureParams"]};
+window.SIDEBAR_ITEMS = {"constant":["EXTERNAL_TEXTURE_PARAMS_BUFFER_SIZE"],"enum":["DeferredDestroy"],"fn":["map_cooperative_matrix_properties"],"struct":["CommandIndices","DeferredBufferMapPendingClosures","Device","ExternalTextureParams"]};
