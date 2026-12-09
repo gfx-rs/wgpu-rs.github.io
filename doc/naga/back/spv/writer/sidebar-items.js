@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["mark_forwarded_arguments"],"struct":["FunctionInterface"]};
+window.SIDEBAR_ITEMS = {"fn":["contains_bool","mark_forwarded_arguments"],"struct":["FunctionInterface"]};
