@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"constant":["CAPABILITIES"],"fn":["adapter_info","cooperative_matrix_properties"],"mod":["buffer","command"],"struct":["Api","Buffer","CommandBuffer","Context","Encoder","Fence","Resource"],"type":["DeviceResult"]};
+window.SIDEBAR_ITEMS = {"constant":["CAPABILITIES"],"fn":["adapter_info","cooperative_matrix_properties"],"mod":["buffer","command"],"struct":["Api","Buffer","CommandBuffer","Context","Encoder","Fence","NoopAdapterOptions","Resource"],"type":["DeviceResult"]};

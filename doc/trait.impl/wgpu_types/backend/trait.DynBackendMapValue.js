@@ -1,0 +1,9 @@
+(function() {
+    const implementors = Object.fromEntries([["wgpu_hal",[["impl <a class=\"trait\" href=\"wgpu_types/backend/trait.DynBackendMapValue.html\" title=\"trait wgpu_types::backend::DynBackendMapValue\">DynBackendMapValue</a>&lt;dyn <a class=\"trait\" href=\"wgpu_types/adapter/trait.BackendAdapterOptions.html\" title=\"trait wgpu_types::adapter::BackendAdapterOptions\">BackendAdapterOptions</a>&gt; for <a class=\"struct\" href=\"wgpu_hal/gles/struct.GlAdapterOptions.html\" title=\"struct wgpu_hal::gles::GlAdapterOptions\">GlAdapterOptions</a>",0],["impl <a class=\"trait\" href=\"wgpu_types/backend/trait.DynBackendMapValue.html\" title=\"trait wgpu_types::backend::DynBackendMapValue\">DynBackendMapValue</a>&lt;dyn <a class=\"trait\" href=\"wgpu_types/adapter/trait.BackendAdapterOptions.html\" title=\"trait wgpu_types::adapter::BackendAdapterOptions\">BackendAdapterOptions</a>&gt; for <a class=\"struct\" href=\"wgpu_hal/noop/struct.NoopAdapterOptions.html\" title=\"struct wgpu_hal::noop::NoopAdapterOptions\">NoopAdapterOptions</a>",0],["impl <a class=\"trait\" href=\"wgpu_types/backend/trait.DynBackendMapValue.html\" title=\"trait wgpu_types::backend::DynBackendMapValue\">DynBackendMapValue</a>&lt;dyn <a class=\"trait\" href=\"wgpu_types/adapter/trait.BackendAdapterOptions.html\" title=\"trait wgpu_types::adapter::BackendAdapterOptions\">BackendAdapterOptions</a>&gt; for <a class=\"struct\" href=\"wgpu_hal/vulkan/struct.VulkanAdapterOptions.html\" title=\"struct wgpu_hal::vulkan::VulkanAdapterOptions\">VulkanAdapterOptions</a>",0]]]]);
+    if (window.register_implementors) {
+        window.register_implementors(implementors);
+    } else {
+        window.pending_implementors = implementors;
+    }
+})()
+//{"start":59,"fragment_lengths":[1506]}

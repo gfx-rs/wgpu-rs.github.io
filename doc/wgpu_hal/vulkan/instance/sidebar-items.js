@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["debug_utils_messenger_callback"]};
+window.SIDEBAR_ITEMS = {"fn":["debug_utils_messenger_callback"],"struct":["VulkanAdapterOptions"]};
