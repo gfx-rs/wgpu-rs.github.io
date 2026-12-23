@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"struct":["CompiledStage","ImageWithoutMemory","MemoryProperties"]};
+window.SIDEBAR_ITEMS = {"constant":["MEMORY_PLANE_ASPECTS"],"enum":["ImportTextureError"],"fn":["dmabuf_size"],"struct":["CompiledStage","ImageWithoutMemory","MemoryProperties","VkImageParams"]};
